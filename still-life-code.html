@@ -1006,17 +1006,30 @@ function flowerSpec(kind,s,V,Hh){
       return M(c,{ks:0.14,gl:16,wrap:0.6,ss:0.55}); };
   }
   else if(kind==="sunflower"){
-    for(let k=0;k<2;k++) sp.rings.push(RO({n:22-2*k,ph:k*0.14+H(1)*6,r0:0.16*s,y0:0,L:(0.2-0.025*k)*s,W:0.055*s,th:0.007*s,tau:10-3*k,tj:20,lift:-k*0.016*s,sway:0.12,twist:0.8,wav:0.03,bj:0.5,cup:0.5,bend:-0.9,pt:0.6,fr:0.005,fa:30,seed:k*17}));
-    sp.rings.push(RO({n:16,ph:H(2)*6,r0:0.08*s,y0:-0.05*s,L:0.15*s,W:0.05*s,th:0.008*s,tau:-24,tj:12,sway:0.1,twist:0.5,bend:-0.6,pt:0.9,seed:51,part:"sepal"}));
-    const R=0.17*s, disc=(x,y,z)=>{ const rho=Math.hypot(x,z); return sdEllipsoid(x,y-0.014*s*(1-Math.min(1,rho/R)),z,R,0.055*s,R); };
+    // after the paintings: three loose layers of long, narrow, pointed rays, uneven in length and in their spacing, each
+    // grooved along its length, twisted a little, the tips curling back or drooping; a broad disc, a little domed, its
+    // seeds in crossing spirals that stand up as they ripen toward the middle, dark and greenish at the heart, brown
+    // further out, a fringe of yellow florets round its rim; pointed green bracts behind, showing between the rays
+    const R=0.2*s, RL=[[21,0.17,-0.012,0.215,0.036,14,-1.0,6],[21,0.165,0,0.2,0.034,27,-0.7,5],[13,0.16,0.012,0.17,0.032,40,-0.4,4]], B=s/1.2;
+    RL.forEach((t,k)=>{ const [n,r0,y0,L,W,tau,bn,tj]=t; sp.rings.push(RO({n,ph:H(1+k)*6.283+k*0.15,r0:r0*s,y0:y0*s,L:L*s,W:W*s,th:0.006*s,tau,tj:tj*1.5,lift:k*0.008*s,sway:0.38,twist:0.95,wav:0.075,bj:1.0,cup:0.9,bend:bn/B,pt:0.72,fr:0.004*s,fa:40/s,lv:0.6,fk:0.8,seed:k*17+3}));   /* (every ray its own: bent aside, twisted, curled more or less, longer or shorter) */ });
+    sp.rings.push(RO({n:16,ph:H(5)*6,r0:0.1*s,y0:-0.05*s,L:0.16*s,W:0.045*s,th:0.008*s,tau:-24,tj:12,sway:0.1,twist:0.5,bend:-0.6,pt:0.9,fk:0.8,seed:51,part:"sepal"}));
+    sp.rings.push(RO({n:13,ph:H(6)*6,r0:0.15*s,y0:-0.035*s,L:0.12*s,W:0.04*s,th:0.007*s,tau:-14,tj:10,sway:0.15,twist:0.4,bend:-0.8,pt:0.95,fk:0.8,seed:77,part:"sepal"}));
+    const disc=(x,y,z)=>{ const rho=Math.hypot(x,z), q=Math.min(1,rho/R), a=Math.atan2(z,x);
+      const dome=0.022*s*(1-q*q)+0.014*s*smooth(0.78,0.93,q)*smooth(1.02,0.93,q);                       // a low dome, and the floret fringe raised round its rim
+      return sdEllipsoid(x,y-dome,z,R,0.05*s,R); };   // (the seeds and the florets are in its colour: as bumps they shaded the disc in stripes when the light raked across it)
     sp.head=(x,y,z,O)=>{ let d=evalRings(sp.rings,x,y,z,O); const e=disc(x,y,z)*0.8; if(e<d){ O.part="disc"; d=e; } return d; };
-    sp.Rb=0.44*s; sp.yc=0.0; sp.stemR=0.034; sp.stemC=C(88,108,48); sp.face=0.55; sp.leaf={type:"heart",n:3,len:0.58,wid:0.5}; sp.leafC=C(70,98,40);
-    sp.mat=(O)=>{ if(O.part==="disc"){ const rho=Math.hypot(O.x,O.z)/R, a=Math.atan2(O.z,O.x);
-        const seeds=0.5+0.5*Math.sin(a*21+rho*60)*Math.sin(a*34-rho*92);
-        let c=mixc(C(46,28,14),C(100,70,30),seeds*0.6*smooth(0.1,0.6,rho)); c=mixc(c,C(124,110,36),smooth(0.66,0.96,rho)*0.8); c=mixc(c,C(34,22,12),smooth(0.4,0.0,rho)*0.5);
-        return M(c,{ks:0.08,wrap:0.2,bump:0.03,bf:90}); }
-      if(O.part==="sepal") return M(mixc(C(90,116,50),C(60,86,36),O.t),{ks:0.1,wrap:0.3,ss:0.3});
-      let c=mixc(C(204,112,10),C(246,186,26),smooth(0,0.6,O.t)); c=mixc(c,C(252,210,70),O.q*0.3*(V%2?0.5:1)); c=c.map(v=>v*(0.94+0.08*O.hv)); return M(c,{ks:0.1,gl:14,wrap:0.5,ss:0.55}); };
+    sp.Rb=0.46*s; sp.yc=0.0; sp.stemR=0.034; sp.stemC=C(88,108,48); sp.face=0.55; sp.leaf={type:"heart",n:3,len:0.58,wid:0.5}; sp.leafC=C(70,98,40);
+    sp.mat=(O)=>{ if(O.part==="disc"){ const rho=Math.hypot(O.x,O.z)/R, a=Math.atan2(O.z,O.x), sd=0.5+0.5*Math.cos(a*21+rho*58)*Math.cos(a*34-rho*94);
+        let c=mixc(C(52,30,14),C(112,70,30),sd*0.65*smooth(0.12,0.65,rho));                                 // the seeds, a lighter brown where they stand up
+        c=mixc(c,C(58,60,26),smooth(0.32,0.0,rho)*0.7);                                                      // the heart, dark and greenish
+        c=mixc(c,mixc(C(176,120,34),C(214,164,46),noise3(O.x*60,O.z*60,3)*0.5+0.5),smooth(0.76,0.9,rho));     // the floret fringe, yellow with pollen
+        return M(c,{ks:0.06,gl:10,wrap:0.25,bump:0.05,bf:70/s}); }
+      if(O.part==="sepal") return M(mixc(C(96,120,52),C(58,84,34),O.t),{ks:0.1,wrap:0.3,ss:0.3});
+      const h=hash3i(O.j|0,O.k,5), h2=hash3i(O.j|0,O.k,9), vein=0.5+0.5*Math.cos((O.q||0)*Math.PI*5);
+      let c=mixc(C(206,110,12),C(246,184,28),smooth(0.02,0.55,O.t)); c=mixc(c,C(252,214,80),smooth(0.6,1,O.t)*0.35*(0.5+h));   // orange at the foot, gold along it, paler at the tip
+      c=mixc(c,C(214,98,14),smooth(0.55,1,h2)*0.35); c=c.map(v=>v*(0.88+0.14*h)*(0.9+0.12*vein));             // some rays deeper, each grooved along its length
+      if(h2<0.12) c=mixc(c,C(150,90,30),smooth(0.75,1,O.t)*0.6);                                              // now and then a tip browning
+      return M(c,{ks:0.1,gl:14,wrap:0.5,ss:0.55}); };
   }
   else if(kind==="peony"){
     // after the paintings: a full globe of many ruffled petals, ring inside ring, broad open guard petals outside, each ring
@@ -1154,6 +1167,9 @@ function addFlowerStem(kind,mouth,head,dirHint,s,V,seedN,opt){
   let D=norm3([dirHint[0]*(1-spc.face)+0*spc.face, dirHint[1]*(1-spc.face)+0.35*spc.face, dirHint[2]*(1-spc.face)-1*spc.face]);
   if(kind==="spire"&&!opt.lying) D=norm3([dirHint[0]*0.45,1,dirHint[2]*0.45]);
   if(kind==="tulip"&&!opt.lying){ const a=HASH(3)*6.283, k=0.15+0.35*HASH(4); D=norm3([dirHint[0]*0.75+Math.cos(a)*k,1,dirHint[2]*0.75+Math.sin(a)*k]); }   // a tulip's cup looks up along its stem, each nodding its own way
+  // sunflowers in a bunch face us, as they are arranged: each turned a little out with the dome of the bouquet (along its
+  // stem) and a little its own way, never away
+  if(kind==="sunflower"&&!opt.lying) D=norm3([dirHint[0]*0.4+(HASH(70)-0.5)*0.24,dirHint[1]*0.25+0.12+(HASH(71)-0.5)*0.2,dirHint[2]*0.3-0.9]);
   if(opt.droopHead) D=norm3([D[0]+opt.droopHead[0],D[1]+opt.droopHead[1],D[2]+opt.droopHead[2]]);
   const yaw=HASH(1)*6.28, m=frame(D[0],D[1],D[2],yaw);
   const lc=P=>{ const d=[P[0]-head[0],P[1]-head[1],P[2]-head[2]]; return [d[0]*m[0]+d[1]*m[1]+d[2]*m[2], d[0]*m[3]+d[1]*m[4]+d[2]*m[5], d[0]*m[6]+d[1]*m[7]+d[2]*m[8]]; };
@@ -1348,9 +1364,9 @@ function addBouquets(){
         const tangent=norm3([head[0]-via[0],head[1]-via[1],head[2]-via[2]]);
         const base=[mouth[0]+bx,mouth[1]-0.55,mouth[2]+bz], n0=OBJS.length, q0=OBJSEQ;
         addFlowerStem(kind,mouth,head,tangent,ssc,V,myN,Object.assign({via,base,wob},ex));
-        const mine=OBJS.slice(n0); ok=!mine.some(a=>a.fpart!=="leaf"&&others.some(b=>(PK?a.fpart==="head"&&b.fpart==="head":a.fpart==="head"||b.fpart==="head")&&!b.hidden&&solidsTouch(a,b)));   // (its head and stem decide whether it fits; a leaf of its that would touch is left off, below)
+        const mine=OBJS.slice(n0); ok=!mine.some(a=>a.fpart!=="leaf"&&others.some(b=>(PK?a.fpart==="head"&&b.fpart==="head":a.fpart==="head"||b.fpart==="head")&&!b.hidden&&solidsTouch(a,b,0.016)));   // (touching to within a centimetre and a half is near enough, and far quicker to tell)   // (its head and stem decide whether it fits; a leaf of its that would touch is left off, below)
         // a leaf that would run into another flower's leaf or stem is left off (two leaves passing through each other shaded each other in bands)
-        if(ok) for(const a of mine) if(a.fpart==="leaf"&&others.some(b=>!b.hidden&&(a.flower!=="grass"||b.fpart==="head")&&solidsTouch(a,b))) a.hidden=true;   // (grass blades may cross other blades and stems, as grass does; never a flower)
+        if(ok) for(const a of mine) if(a.fpart==="leaf"&&others.some(b=>!b.hidden&&(a.flower!=="grass"||b.fpart==="head")&&solidsTouch(a,b,0.016))) a.hidden=true;   // (grass blades may cross other blades and stems, as grass does; never a flower)
         if(!ok){ OBJS.length=n0; OBJSEQ=q0; const out=norm3([head[0]-cen[0]+1e-4,0,head[2]-cen[2]]); const st=PK?0.45:1; head[0]+=out[0]*hr*0.22*st; head[1]+=hr*0.12*st; head[2]=clamp(head[2]+out[2]*hr*0.12*st,0.12,ZW-0.35); if(tooFar(kind,head)) break; } }   // (peonies: small steps, so each stops at the first place it touches nothing)
       return ok; };
     for(let i=0;i<n;i++){
@@ -1412,8 +1428,10 @@ function addBouquets(){
         // the head rests on the table: made, its lowest point found, and made again that much higher (a fuller head, a rose or a peony, sank into the table at the old height)
         for(let pass=0;pass<2;pass++){ const n0=OBJS.length, q0=OBJSEQ; addFlowerStem(kind,head,head,dir,ssc,V,myN,{base,wob:0.03,lying:true,wither:wth}); if(pass) break;
           const H_=OBJS.slice(n0).find(o=>o.fpart==="head"); if(!H_) break; const b_=H_.box; let low=1e9;
-          for(let i=0;i<=40;i++) for(let k=0;k<=40;k++){ const px=b_[0]+(b_[3]-b_[0])*i/40, pz=b_[2]+(b_[5]-b_[2])*k/40; let py=b_[1];   // each column traced up from below to the first petal it meets
-            for(let j=0;j<80&&py<Math.min(low,b_[4]);j++){ const d=objD(H_,px,py,pz); if(d<0.002){ low=py; break; } py+=Math.max(d,0.003); } }
+          const col=(px,pz)=>{ let py=b_[1]; for(let j=0;j<80&&py<Math.min(low,b_[4]);j++){ const d=objD(H_,px,py,pz); if(d<0.002){ low=py; return true; } py+=Math.max(d,0.003); } return false; };   // a column traced up from below to the first petal it meets
+          let bi=-1,bk=-1; const gx=(b_[3]-b_[0])/16, gz=(b_[5]-b_[2])/16;
+          for(let i=0;i<=16;i++) for(let k=0;k<=16;k++) if(col(b_[0]+gx*i,b_[2]+gz*k)){ bi=i; bk=k; }   // coarsely, then finely round the lowest found
+          if(bi>=0) for(let i=-6;i<=6;i++) for(let k=-6;k<=6;k++) col(b_[0]+gx*(bi+i/3),b_[2]+gz*(bk+k/3));
           if(low>=fy+0.004&&low<fy+0.03) break; OBJS.length=n0; OBJSEQ=q0; head[1]+=fy+0.014-low; }   // (a hair above: a petal tip finer than the search can still not go through)
         heads.push(head); COLL.push({x,z,r:hr,h:fy+hr}); laid++; }
       if(laid) NAMES.push((laid===1?FLOWER_NAMES[kind][0]:FLOWER_NAMES[kind][1])+" on the table"); }
@@ -1435,10 +1453,10 @@ function addBouquets(){
 }
 /* do two things touch? Their shared box cut in eight, and again, only where both surfaces could pass (a cell is passed
    over as soon as either is further than its half-diagonal: the distances are never more than the true ones) */
-function solidsTouch(A,B){ const a=A.box,b=B.box, x0=Math.max(a[0],b[0]),x1=Math.min(a[3],b[3]),y0=Math.max(a[1],b[1]),y1=Math.min(a[4],b[4]),z0=Math.max(a[2],b[2]),z1=Math.min(a[5],b[5]);
+function solidsTouch(A,B,eps){ eps=eps||0.006; const a=A.box,b=B.box, x0=Math.max(a[0],b[0]),x1=Math.min(a[3],b[3]),y0=Math.max(a[1],b[1]),y1=Math.min(a[4],b[4]),z0=Math.max(a[2],b[2]),z1=Math.min(a[5],b[5]);
   if(x0>=x1||y0>=y1||z0>=z1) return false;
   const go=(x0,y0,z0,x1,y1,z1)=>{ const cx=(x0+x1)/2,cy=(y0+y1)/2,cz=(z0+z1)/2, r=0.5*Math.hypot(x1-x0,y1-y0,z1-z0);
-    if(objD(A,cx,cy,cz)>r||objD(B,cx,cy,cz)>r) return false; if(r<0.006) return true;
+    if(objD(A,cx,cy,cz)>r||objD(B,cx,cy,cz)>r) return false; if(r<eps) return true;
     return go(x0,y0,z0,cx,cy,cz)||go(cx,y0,z0,x1,cy,cz)||go(x0,cy,z0,cx,y1,cz)||go(cx,cy,z0,x1,y1,cz)||go(x0,y0,cz,cx,cy,z1)||go(cx,y0,cz,x1,cy,z1)||go(x0,cy,cz,cx,y1,z1)||go(cx,cy,cz,x1,y1,z1); };
   return go(x0,y0,z0,x1,y1,z1); }
 /* petals dropped on the table: little curled sheets, browning */

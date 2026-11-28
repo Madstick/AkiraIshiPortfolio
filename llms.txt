@@ -40,7 +40,7 @@ Side quests of Chapter II:
 
 Fundamental realities. They precede us, outlast us, and remain true regardless of what we do.
 
-- [Genesis](https://akiraishi.com/work/genesis.html): Birth; Interactive · In development
+- [Gen-esis](https://akiraishi.com/work/genesis.html): Birth; Interactive · In development
 - [The Ossuary](https://akiraishi.com/work/the-ossuary.html): Death; Fully on-chain · Bitcoin Ordinals · 666 editions; October 2026
 
 ## Other works (outside the story)

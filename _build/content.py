@@ -52,7 +52,7 @@ STATEMENT_LONG = [
         'Expressions of Humanity, holds the traits we share: Beaties, a pocket band that plays forever, is our instinct to '
         'band together and build something greater than ourselves. The third, Universal Truths, holds what precedes us and '
         'outlasts us: The Ossuary, a face that lives, ages and dies once, with the blockchain as its clock, is death, and '
-        'Genesis, still in progress, is birth. The second and third chapters are not finished: more is to come.',
+        'Gen-esis, still in development, is birth. The second and third chapters are not finished: more is to come.',
         "Ma pratique est un long projet : une cartographie de l'humanité, dessinée une facette à la fois, en trois chapitres. "
         "Le premier, Réalisation, réunit trois découvertes sur ce que nous sommes. Googly Rocks est la perte de l'innocence, le "
         "moment où l'enfance rencontre les contradictions du monde. Four Seasons parle de la relation complexe que l'humanité "
@@ -61,7 +61,7 @@ STATEMENT_LONG = [
         "ce qui reste inconnu. Le deuxième chapitre, Les expressions de l'humanité, rassemble les traits que nous partageons : "
         "Beaties, un groupe de poche qui joue sans fin, est notre instinct de nous rassembler pour bâtir quelque chose de plus "
         "grand que nous. Le troisième, Vérités universelles, tient ce qui nous précède et nous survit : The Ossuary, un visage "
-        "qui vit, vieillit et meurt une seule fois, avec la blockchain pour horloge, est la mort, et Genesis, encore en cours, "
+        "qui vit, vieillit et meurt une seule fois, avec la blockchain pour horloge, est la mort, et Gen-esis, encore en développement, "
         "est la naissance. Les deuxième et troisième chapitres ne sont pas terminés : d'autres œuvres sont à venir.",
     ),
     (
@@ -366,20 +366,20 @@ WORKS = [
              'Navigating the Trenches : un graphique animé avec des bulles de dialogue qui réagissent à ses hauts et ses bas'),
     ),
     dict(
-        slug='genesis', chapter='III', title='Genesis', year=None,
+        slug='genesis', chapter='III', title='Gen-esis', year=None,
         facet=('Birth', 'La naissance'),
         logic=None,
         tech=('Interactive · In development', 'Interactif · En développement'),
         status=('In development', 'En développement'),
         desc=[(
-            'Genesis is in development. It is the work about birth, and with The Ossuary it frames the whole project between the '
+            'Gen-esis is in development. It is the work about birth, and with The Ossuary it frames the whole project between the '
             'two universal truths: we are born, and we die. The video shows an early preview.',
-            "Genesis est en développement. C'est l'œuvre sur la naissance, et avec The Ossuary elle encadre tout le projet entre les deux "
+            "Gen-esis est en développement. C'est l'œuvre sur la naissance, et avec The Ossuary elle encadre tout le projet entre les deux "
             "vérités universelles : on naît, et on meurt. La vidéo montre un premier aperçu.")],
         links=[], inscription=None,
         media=('video', 'images/projects/genesis.webm', 720, 720), still='images/projects/genesis.webp', extras=[],
-        alt=('Genesis: an early preview, a golden creature curled around a glowing sphere on a dark, mapped ground',
-             'Genesis : un premier aperçu, une créature dorée enroulée autour d\'une sphère lumineuse sur un sol sombre et cartographié'),
+        alt=('Gen-esis: an early preview, a golden creature curled around a glowing sphere on a dark, mapped ground',
+             'Gen-esis : un premier aperçu, une créature dorée enroulée autour d\'une sphère lumineuse sur un sol sombre et cartographié'),
     ),
     dict(
         slug='the-ossuary', chapter='III', title='The Ossuary', year='2026',

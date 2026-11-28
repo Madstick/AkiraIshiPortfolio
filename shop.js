@@ -219,12 +219,24 @@
         if (frame) return;
 
         frame = document.createElement('iframe');
+        // A name of its own every time: the browser keys a frame's saved history on it, so coming back to the page
+        // can never bring the last visit's painting and studio choices (they live in the frame's address) back.
+        frame.name = 'slc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
         frame.src = GENERATOR;
+        let firstLoad = true;
         frame.title = t('shop.atelier-frame-title', 'Still Life Code, a generative still-life painter');
         frame.setAttribute('allow', 'fullscreen');
         frame.addEventListener('load', () => {
             const doc = frameDoc();
             if (!doc) return;
+            // Belt and braces: if a browser still restored an old address on the first load, start clean.
+            if (firstLoad) {
+                firstLoad = false;
+                if (frame.contentWindow.location.search) {
+                    frame.contentWindow.location.replace(GENERATOR);
+                    return;
+                }
+            }
             // The studio rewrites its label as it paints; follow that instead of polling.
             const label = doc.getElementById('label');
             if (label && 'MutationObserver' in window) {
@@ -244,6 +256,14 @@
     }
 
     openBtn.addEventListener('click', open);
+
+    // Leaving the page and coming back resets the studio: a page kept whole by the back/forward cache would
+    // otherwise come back with the same painting and every trait still chosen. The studio repaints from scratch.
+    window.addEventListener('pageshow', (e) => {
+        if (!e.persisted || !frame) return;
+        if (printJob) cancelPrint();
+        try { frame.contentWindow.location.replace(GENERATOR); } catch (err) { frame.src = GENERATOR; }
+    });
 
     /* ---- driving it from the panel ---- */
 
