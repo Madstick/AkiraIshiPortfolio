@@ -44,61 +44,42 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
 [data-state="0"] { --c: var(--state-0); } [data-state="1"] { --c: var(--state-1); } [data-state="2"] { --c: var(--state-2); }
 [data-state="3"] { --c: var(--state-3); } [data-state="4"] { --c: var(--state-4); } [data-state="5"] { --c: var(--state-5); }
 
-/* ---------- the wall: 666 niches, the first at the bottom left ---------- */
+/* ---------- the wall: a pile of 666 places in a wall of bones, the first at the bottom ---------- */
 .vault { padding: clamp(20px, 4vw, 40px) clamp(10px, 3vw, 40px) clamp(30px, 6vw, 60px); }
+.vault-frame { position: relative; max-width: 1180px; margin: 0 auto; }
+.vault-frame::after { /* the dark at the edges of the light */
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 0 clamp(30px, 8vw, 120px) clamp(8px, 2.5vw, 40px) #000;
+}
 .wall-scroll {
-  max-width: 1180px;
-  margin: 0 auto;
-  height: min(78vh, 900px);
+  max-height: min(80vh, 920px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--edge);
-  background:
-    radial-gradient(ellipse at 50% 100%, rgba(95, 245, 138, .05), transparent 60%),
-    repeating-linear-gradient(0deg, #0a0c0a 0 2px, transparent 2px 6px),
-    var(--stone);
+  background: #000;
   scrollbar-color: #2a302a transparent;
 }
 .wall-scroll:focus-visible { outline: 1px solid var(--phos); }
-.wall {
-  --cols: 18;
-  display: flex;
-  flex-wrap: wrap-reverse;   /* the first line is the bottom one */
-  align-content: flex-start;
-  padding: 10px;
-  gap: 6px;
-  min-height: 100%;
+.wall { position: relative; width: 100%; }
+.wall .tile { position: absolute; left: 0; width: 100%; display: block; }
+.skull {
+  position: absolute; z-index: 1; border: 0; padding: 0; margin: 0; background: transparent; color: inherit;
+  border-radius: 46% 46% 40% 40%; cursor: zoom-in; -webkit-tap-highlight-color: transparent;
 }
-.niche {
-  position: relative;
-  flex: 0 0 calc((100% - (var(--cols) - 1) * 6px) / var(--cols));
-  aspect-ratio: 4 / 5;
-  border-radius: 40% 40% 6% 6% / 30% 30% 4% 4%;   /* an arched recess */
-  background: radial-gradient(ellipse at 50% 35%, #060706 0 55%, #0b0d0b 100%);
-  box-shadow: inset 0 3px 6px rgba(0, 0, 0, .9), inset 0 -1px 0 rgba(255, 255, 255, .03);
-  overflow: hidden;
-  border: 0;
-  padding: 0;
-  color: inherit;
+.skull::after { /* a light on it, when pointed at */
+  content: ''; position: absolute; inset: -12%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(95, 245, 138, .28), rgba(95, 245, 138, .08) 60%, transparent);
+  mix-blend-mode: screen; opacity: 0; transition: opacity .25s ease;
 }
-.niche.taken { cursor: zoom-in; background: #000; box-shadow: inset 0 0 0 1px #1c211c, 0 0 0 1px rgba(0, 0, 0, .6); transition: transform .25s ease, box-shadow .25s ease; }
-.niche.taken:hover, .niche.taken:focus-visible { transform: translateY(-2px) scale(1.06); z-index: 2; box-shadow: inset 0 0 0 1px var(--c, var(--phos)), 0 0 18px rgba(95, 245, 138, .25); outline: none; }
-.niche img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.32) translateY(3%); animation: settle .8s ease both; }   /* the head fills its recess */
-@keyframes settle { from { opacity: 0; filter: brightness(2.2) blur(2px); } to { opacity: 1; filter: none; } }
-.niche-no { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 500 9px/1 'IBM Plex Mono', monospace; color: rgba(217, 212, 196, .55); text-shadow: 0 0 3px #000; z-index: 1; pointer-events: none; }
-.niche.taken::after { /* the state, a small light at the top */
-  content: ''; position: absolute; top: 9%; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
-  background: var(--c, transparent); box-shadow: 0 0 6px var(--c, transparent); z-index: 1; opacity: .85;
+.skull::before { /* its number and state */
+  content: attr(data-label); position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -2px); white-space: nowrap;
+  font: 500 10px/1 'IBM Plex Mono', monospace; letter-spacing: .08em; color: var(--c, var(--phos)); text-shadow: 0 0 6px #000, 0 0 2px #000;
+  background: rgba(0, 0, 0, .7); padding: 4px 6px; opacity: 0; transition: opacity .2s ease; pointer-events: none;
 }
-.niche.is-painting { background: repeating-linear-gradient(180deg, rgba(95, 245, 138, .07) 0 1px, transparent 1px 4px), #020302; }
-.niche.is-painting .niche-no { animation: breathe 1.6s ease-in-out infinite; }
-@keyframes breathe { 50% { opacity: .25; } }
-.niche.is-failed { background: #070807; }
-
+.skull:hover::after, .skull:focus-visible::after, .skull:hover::before, .skull:focus-visible::before { opacity: 1; }
+.skull:focus-visible { outline: 1px solid var(--c, var(--phos)); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .wall { --cols: 9; gap: 5px; padding: 8px; }
-  .niche { flex-basis: calc((100% - 8 * 5px) / 9); }
-  .wall-scroll { height: 70vh; }
+  .wall-scroll { max-height: 72vh; }
+  .skull::before { display: none; }
 }
 
 /* ---------- looking closer ---------- */
@@ -114,10 +95,20 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
 }
 .look::backdrop { background: rgba(0, 0, 0, .82); backdrop-filter: blur(3px); }
 .look-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
-.look-fig { position: relative; background: #000; aspect-ratio: 4 / 5; }
-.look-fig img { width: 100%; height: 100%; object-fit: cover; }
-.look-fig img.is-painting { visibility: hidden; }
-.look-wait { position: absolute; inset: auto 0 45% 0; text-align: center; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.look-fig { position: relative; background: #000; aspect-ratio: 4 / 5; overflow: hidden; }
+.look-fig canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.look-fig iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease; }
+.look-fig iframe.is-on { opacity: 1; pointer-events: auto; }
+.look-live-tag { position: absolute; left: 10px; bottom: 10px; z-index: 2; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--phos); background: rgba(0, 0, 0, .7); padding: 4px 7px; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+.look-live-tag.is-on { opacity: 1; }
+.look-loading { position: absolute; left: 10px; bottom: 10px; z-index: 2; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); background: rgba(0, 0, 0, .7); padding: 4px 7px; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.look-loading.is-on { opacity: 1; }
+.look-loading::after { content: ''; display: inline-block; width: 1.6em; text-align: left; animation: oss-dots 1.2s steps(4, end) infinite; }
+@keyframes oss-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+.look-ov { /* scanlines and vignette, as the work has them */
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 45%, rgba(0,0,0,.78) 100%), repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0, rgba(0,0,0,.22) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px);
+}
 .look-text { padding: clamp(20px, 3vw, 34px); display: flex; flex-direction: column; gap: 14px; }
 .look-text h2 { font: 300 30px/1.1 'IBM Plex Sans', sans-serif; letter-spacing: -.01em; padding-right: 30px; }
 .look-state { font-size: 13px; letter-spacing: .12em; }
@@ -140,8 +131,6 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
   .look-fig { aspect-ratio: auto; height: min(60vh, calc((100vw - 24px) * 1.25)); }
 }
 
-/* the frame each piece is painted in: whole and on the page (so it is not throttled), but unseen */
-.oss-render { position: fixed; left: 0; top: 0; width: 440px; height: 550px; border: 0; opacity: 0; pointer-events: none; z-index: -1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

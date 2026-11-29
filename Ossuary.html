@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Ossuary | Akira Ishi</title>
-<meta name="description" content="The Ossuary, the wall: every piece minted, laid to rest in the order it came, as it is right now on the Bitcoin block clock. 666 places.">
+<meta name="description" content="The Ossuary, the pile: every piece minted, laid to rest in the order it came, as it is today on the Bitcoin block clock. 666 places.">
 <meta name="author" content="Akira Ishi">
 <meta name="theme-color" content="#050605">
 <link rel="canonical" href="https://akiraishi.com/Ossuary">
@@ -22,7 +22,6 @@
 <meta name="twitter:title" content="The Ossuary | Akira Ishi">
 <meta name="twitter:description" content="Every piece of The Ossuary minted, as it is right now on the Bitcoin block clock.">
 <meta name="twitter:image" content="https://akiraishi.com/images/og/the-ossuary.jpg">
-<link rel="preconnect" href="https://ordinals.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400&display=swap">
@@ -40,16 +39,18 @@
   <section class="intro">
     <p class="kicker mono">Akira Ishi · 2026</p>
     <h1>The Ossuary</h1>
-    <p class="lede" data-en="Every face minted, laid to rest in the order it came: the first at the bottom, the wall filling upward to 666 places. Each one lives, dies and decays on the Bitcoin block clock, and each is shown here as it is right now, painted by its own inscription."
-       data-fr="Chaque visage frappé, déposé dans l’ordre de son arrivée : le premier en bas, le mur se remplissant vers le haut jusqu’à 666 places. Chacun vit, meurt et se défait au rythme des blocs de Bitcoin, et chacun est montré ici tel qu’il est maintenant, peint par sa propre inscription.">Every face minted, laid to rest in the order it came: the first at the bottom, the wall filling upward to 666 places. Each one lives, dies and decays on the Bitcoin block clock, and each is shown here as it is right now, painted by its own inscription.</p>
+    <p class="lede" data-en="Every face minted, laid to rest in the order it came: the first at the bottom, the pile rising to 666 places in a wall of bones. Each one lives, dies and decays on the Bitcoin block clock. Here each is shown as it is today, drawn from its own model and brought up to date three times a day."
+       data-fr="Chaque visage frappé, déposé dans l’ordre de son arrivée : le premier en bas, la pile montant jusqu’à 666 places dans un mur d’os. Chacun vit, meurt et se défait au rythme des blocs de Bitcoin. Ici, chacun est montré tel qu’il est aujourd’hui, tiré de son propre modèle et mis à jour trois fois par jour.">Every face minted, laid to rest in the order it came: the first at the bottom, the pile rising to 666 places in a wall of bones. Each one lives, dies and decays on the Bitcoin block clock. Here each is shown as it is today, drawn from its own model and brought up to date three times a day.</p>
     <div class="status mono"><span id="count"></span><span class="dot">·</span><span id="tip">…</span></div>
     <ul class="legend mono" id="legend" aria-label="States"></ul>
-    <p class="hint mono" data-en="Click a face to look closer." data-fr="Cliquez sur un visage pour le regarder de près.">Click a face to look closer.</p>
+    <p class="hint mono" data-en="Click a face or a skull to look closer." data-fr="Cliquez sur un visage ou un crâne pour le regarder de près.">Click a face or a skull to look closer.</p>
   </section>
 
-  <section class="vault" aria-label="The wall">
-    <div class="wall-scroll" id="wall-scroll" tabindex="0">
-      <div class="wall" id="wall"></div>
+  <section class="vault" aria-label="The pile">
+    <div class="vault-frame">
+      <div class="wall-scroll" id="wall-scroll" tabindex="0">
+        <div class="wall" id="wall"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -57,8 +58,11 @@
 <dialog class="look" id="look" aria-labelledby="look-title">
   <div class="look-inner">
     <figure class="look-fig">
-      <img id="look-img" alt="">
-      <figcaption class="look-wait mono" id="look-wait"></figcaption>
+      <canvas id="look-canvas" role="img"></canvas>
+      <div class="look-ov" aria-hidden="true"></div>
+      <iframe id="look-live" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="" tabindex="-1"></iframe>
+      <span class="look-loading mono" id="look-loading" aria-live="polite" data-en="Loading the inscription" data-fr="Chargement de l’inscription">Loading the inscription</span>
+      <span class="look-live-tag mono" id="look-live-tag" data-en="● Live, on Bitcoin" data-fr="● En direct, sur Bitcoin">● Live, on Bitcoin</span>
     </figure>
     <div class="look-text">
       <h2 id="look-title"></h2>
@@ -77,6 +81,7 @@
 </dialog>
 
 <script src="/ossuary/minted.js"></script>
+<script src="/ossuary/models.js"></script>
 <script src="/ossuary/ossuary.js" defer></script>
 </body>
 </html>
