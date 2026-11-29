@@ -1,0 +1,17 @@
+/* The Ossuary: every piece minted, in mint order. The first is laid at the bottom of the wall, and the wall
+   fills upward, left to right, to at most 666 places.
+
+   To add a piece, append a line with its inscription id. `n` (the edition, "The Ossuary #n"), `height` (the block it
+   was minted in) and `number` (the inscription number) are optional: the page asks ordinals.com for what is missing.
+   Everything else (the face, the skull, the state it is in today) comes from the inscription itself. */
+window.OSSUARY_MINTED = [
+    { id: '3b3b2a6b3aa74567de24523e5bae0e11528f49aac95a5bc2007184360487d9f5i0', n: 1, height: 974037, number: 127798331 },
+    { id: '3188963476ceae8243ad4707ee9f84e3b12e3c72a8a56a4467cc647a766486aci0', n: 2, height: 974131, number: 127801437 },
+    { id: '306023e8bae2604d6b77f0ace91359a40cec4a4c79aaead4a7dcabcf0608c74fi0', n: 3, height: 974455, number: 127818134 },
+    { id: '052f702f5731a0b089f300693a6e79bc7d06c8a4c432ef6a1f1d82e74e97e46bi0', n: 4, height: 976897, number: 127952514 },
+    { id: 'aaecbd008af2e8c919e8b212e93407c20921d2cec55db82c01c947a6263c92aai0', n: 5, height: 977416, number: 128065859 },
+    { id: 'f247789001be5ddd63ecb45452395993be960018b89f1eb9c60a507fafc096b9i0', n: 6, height: 977701, number: 128084029 },
+    { id: '0097c7affb4616102becf00c42f4da5bb92538a2aa5329c9ef65569d678092b6i0', n: 7, height: 977955, number: 128097506 },
+    { id: 'e31b5f6edbf29d0d3c0daca7bb4c4720f7dc021dd504a4d616a845f5acee97a9i0', n: 8, height: 977997, number: 128098816 },
+    { id: '497c56acf449d8c5ce01ab78e240a8e219e93c2b288921d8ee50431fe4a649d6i0', n: 9, height: 978019, number: 128099453 },
+];

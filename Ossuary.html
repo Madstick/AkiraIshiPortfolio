@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ossuary | Akira Ishi</title>
+<meta name="description" content="The Ossuary, the wall: every piece minted, laid to rest in the order it came, as it is right now on the Bitcoin block clock. 666 places.">
+<meta name="author" content="Akira Ishi">
+<meta name="theme-color" content="#050605">
+<link rel="canonical" href="https://akiraishi.com/Ossuary">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akira Ishi">
+<meta property="og:title" content="The Ossuary | Akira Ishi">
+<meta property="og:description" content="Every piece of The Ossuary minted, laid to rest in the order it came, as it is right now on the Bitcoin block clock.">
+<meta property="og:url" content="https://akiraishi.com/Ossuary">
+<meta property="og:image" content="https://akiraishi.com/images/og/the-ossuary.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@leAkira_Ishi">
+<meta name="twitter:title" content="The Ossuary | Akira Ishi">
+<meta name="twitter:description" content="Every piece of The Ossuary minted, as it is right now on the Bitcoin block clock.">
+<meta name="twitter:image" content="https://akiraishi.com/images/og/the-ossuary.jpg">
+<link rel="preconnect" href="https://ordinals.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400&display=swap">
+<link rel="stylesheet" href="/ossuary/ossuary.css">
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a2153a8a3124ff58e8147526e009919"}'></script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/work/the-ossuary.html" data-en="← Return to Portfolio" data-fr="← Retour au portfolio">← Return to Portfolio</a>
+  <a class="back" href="https://ordinals.com/inscription/ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0" target="_blank" rel="noopener"
+     data-en="The code, on Bitcoin ↗" data-fr="Le code, sur Bitcoin ↗">The code, on Bitcoin ↗</a>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="kicker mono">Akira Ishi · 2026</p>
+    <h1>The Ossuary</h1>
+    <p class="lede" data-en="Every face minted, laid to rest in the order it came: the first at the bottom, the wall filling upward to 666 places. Each one lives, dies and decays on the Bitcoin block clock, and each is shown here as it is right now, painted by its own inscription."
+       data-fr="Chaque visage frappé, déposé dans l’ordre de son arrivée : le premier en bas, le mur se remplissant vers le haut jusqu’à 666 places. Chacun vit, meurt et se défait au rythme des blocs de Bitcoin, et chacun est montré ici tel qu’il est maintenant, peint par sa propre inscription.">Every face minted, laid to rest in the order it came: the first at the bottom, the wall filling upward to 666 places. Each one lives, dies and decays on the Bitcoin block clock, and each is shown here as it is right now, painted by its own inscription.</p>
+    <div class="status mono"><span id="count"></span><span class="dot">·</span><span id="tip">…</span></div>
+    <ul class="legend mono" id="legend" aria-label="States"></ul>
+    <p class="hint mono" data-en="Click a face to look closer." data-fr="Cliquez sur un visage pour le regarder de près.">Click a face to look closer.</p>
+  </section>
+
+  <section class="vault" aria-label="The wall">
+    <div class="wall-scroll" id="wall-scroll" tabindex="0">
+      <div class="wall" id="wall"></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="look" id="look" aria-labelledby="look-title">
+  <div class="look-inner">
+    <figure class="look-fig">
+      <img id="look-img" alt="">
+      <figcaption class="look-wait mono" id="look-wait"></figcaption>
+    </figure>
+    <div class="look-text">
+      <h2 id="look-title"></h2>
+      <p class="look-state mono"><span id="look-state"></span><span class="look-note" id="look-note"></span></p>
+      <p class="look-age mono" id="look-age"></p>
+      <dl class="look-facts mono" id="look-facts"></dl>
+      <ul class="look-traits mono" id="look-traits"></ul>
+      <a class="look-link" id="look-link" target="_blank" rel="noopener"></a>
+      <div class="look-nav">
+        <button type="button" id="look-prev">←</button>
+        <button type="button" id="look-next">→</button>
+      </div>
+    </div>
+    <button type="button" class="look-close" id="look-close" autofocus>×</button>
+  </div>
+</dialog>
+
+<script src="/ossuary/minted.js"></script>
+<script src="/ossuary/ossuary.js" defer></script>
+</body>
+</html>

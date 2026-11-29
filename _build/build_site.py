@@ -553,7 +553,7 @@ def build_about():
 
 def build_sitemap():
     today = datetime.date.today().isoformat()
-    urls = ['/', '/work.html', '/about.html'] + [work_url(w) for w in C.WORKS + C.OTHER] + ['/shop.html', '/reliquary.html']
+    urls = ['/', '/work.html', '/about.html'] + [work_url(w) for w in C.WORKS + C.OTHER] + ['/shop.html', '/reliquary.html', '/Ossuary']
     rows = ''.join('  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n' % (C.SITE, u, today) for u in urls)
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % rows)
     write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % C.SITE)

@@ -1,0 +1,148 @@
+/* The Ossuary, the wall. Dark stone, phosphor green, bone. */
+:root {
+  --night: #050605;
+  --stone: #0d0f0d;
+  --stone-2: #141714;
+  --edge: #1f241f;
+  --bone: #d9d4c4;
+  --dim: #7d8a7d;
+  --faint: #4b554b;
+  --phos: #5ff58a;
+  --state-0: #5ff58a;  /* alive */
+  --state-1: #b8f05f;  /* the turn */
+  --state-2: #e8c86a;  /* the flesh */
+  --state-3: #d9d4c4;  /* bone */
+  --state-4: #a59d88;  /* the bone goes */
+  --state-5: #6f6a5e;  /* remains */
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--night);
+  color: var(--bone);
+  font: 300 16px/1.6 'IBM Plex Sans', system-ui, sans-serif;
+  min-height: 100vh;
+}
+.mono { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+
+.top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px clamp(16px, 4vw, 40px); }
+.back { font: 400 12px/1 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); text-decoration: none; padding: 6px 0; }
+.back:hover, .back:focus-visible { color: var(--phos); }
+
+.intro { max-width: 760px; margin: 0 auto; padding: clamp(16px, 4vw, 40px) clamp(16px, 4vw, 40px) 0; text-align: center; }
+.kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-spacing: -.02em; margin: 10px 0 18px; }
+.lede { color: #aab3aa; font-size: clamp(15px, 1.6vw, 17px); }
+.status { margin-top: 22px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.status .dot { margin: 0 .7em; color: var(--faint); }
+.legend { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 11px; letter-spacing: .1em; color: var(--dim); }
+.legend li::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.legend b { color: var(--bone); font-weight: 500; }
+.hint { margin-top: 10px; font-size: 11px; letter-spacing: .08em; color: var(--faint); }
+[data-state="0"] { --c: var(--state-0); } [data-state="1"] { --c: var(--state-1); } [data-state="2"] { --c: var(--state-2); }
+[data-state="3"] { --c: var(--state-3); } [data-state="4"] { --c: var(--state-4); } [data-state="5"] { --c: var(--state-5); }
+
+/* ---------- the wall: 666 niches, the first at the bottom left ---------- */
+.vault { padding: clamp(20px, 4vw, 40px) clamp(10px, 3vw, 40px) clamp(30px, 6vw, 60px); }
+.wall-scroll {
+  max-width: 1180px;
+  margin: 0 auto;
+  height: min(78vh, 900px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--edge);
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(95, 245, 138, .05), transparent 60%),
+    repeating-linear-gradient(0deg, #0a0c0a 0 2px, transparent 2px 6px),
+    var(--stone);
+  scrollbar-color: #2a302a transparent;
+}
+.wall-scroll:focus-visible { outline: 1px solid var(--phos); }
+.wall {
+  --cols: 18;
+  display: flex;
+  flex-wrap: wrap-reverse;   /* the first line is the bottom one */
+  align-content: flex-start;
+  padding: 10px;
+  gap: 6px;
+  min-height: 100%;
+}
+.niche {
+  position: relative;
+  flex: 0 0 calc((100% - (var(--cols) - 1) * 6px) / var(--cols));
+  aspect-ratio: 4 / 5;
+  border-radius: 40% 40% 6% 6% / 30% 30% 4% 4%;   /* an arched recess */
+  background: radial-gradient(ellipse at 50% 35%, #060706 0 55%, #0b0d0b 100%);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, .9), inset 0 -1px 0 rgba(255, 255, 255, .03);
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+.niche.taken { cursor: zoom-in; background: #000; box-shadow: inset 0 0 0 1px #1c211c, 0 0 0 1px rgba(0, 0, 0, .6); transition: transform .25s ease, box-shadow .25s ease; }
+.niche.taken:hover, .niche.taken:focus-visible { transform: translateY(-2px) scale(1.06); z-index: 2; box-shadow: inset 0 0 0 1px var(--c, var(--phos)), 0 0 18px rgba(95, 245, 138, .25); outline: none; }
+.niche img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.32) translateY(3%); animation: settle .8s ease both; }   /* the head fills its recess */
+@keyframes settle { from { opacity: 0; filter: brightness(2.2) blur(2px); } to { opacity: 1; filter: none; } }
+.niche-no { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 500 9px/1 'IBM Plex Mono', monospace; color: rgba(217, 212, 196, .55); text-shadow: 0 0 3px #000; z-index: 1; pointer-events: none; }
+.niche.taken::after { /* the state, a small light at the top */
+  content: ''; position: absolute; top: 9%; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: var(--c, transparent); box-shadow: 0 0 6px var(--c, transparent); z-index: 1; opacity: .85;
+}
+.niche.is-painting { background: repeating-linear-gradient(180deg, rgba(95, 245, 138, .07) 0 1px, transparent 1px 4px), #020302; }
+.niche.is-painting .niche-no { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .25; } }
+.niche.is-failed { background: #070807; }
+
+@media (max-width: 760px) {
+  .wall { --cols: 9; gap: 5px; padding: 8px; }
+  .niche { flex-basis: calc((100% - 8 * 5px) / 9); }
+  .wall-scroll { height: 70vh; }
+}
+
+/* ---------- looking closer ---------- */
+.look {
+  border: 1px solid var(--edge);
+  background: #070807;
+  color: var(--bone);
+  padding: 0;
+  margin: auto;   /* the reset above took the dialog's own centring away */
+  width: min(960px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.look::backdrop { background: rgba(0, 0, 0, .82); backdrop-filter: blur(3px); }
+.look-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.look-fig { position: relative; background: #000; aspect-ratio: 4 / 5; }
+.look-fig img { width: 100%; height: 100%; object-fit: cover; }
+.look-fig img.is-painting { visibility: hidden; }
+.look-wait { position: absolute; inset: auto 0 45% 0; text-align: center; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.look-text { padding: clamp(20px, 3vw, 34px); display: flex; flex-direction: column; gap: 14px; }
+.look-text h2 { font: 300 30px/1.1 'IBM Plex Sans', sans-serif; letter-spacing: -.01em; padding-right: 30px; }
+.look-state { font-size: 13px; letter-spacing: .12em; }
+#look-state { color: var(--c, var(--phos)); text-shadow: 0 0 10px var(--c, var(--phos)); margin-right: .8em; }
+.look-note { color: var(--dim); font-size: 11px; }
+.look-age { font-size: 12px; color: #aab3aa; letter-spacing: .05em; }
+.look-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; border-top: 1px solid var(--edge); padding-top: 14px; }
+.look-facts dt { color: var(--faint); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.look-traits { list-style: none; padding: 12px 0 0; border-top: 1px solid var(--edge); display: grid; gap: 4px; font-size: 11px; letter-spacing: .06em; color: #aab3aa; }
+.look-traits span { display: inline-block; min-width: 92px; color: var(--faint); }
+.look-link { margin-top: auto; display: inline-block; padding: 12px 14px; border: 1px solid #2b5f3a; color: var(--phos); text-decoration: none; font: 400 12px/1.3 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
+.look-link:hover, .look-link:focus-visible { background: rgba(95, 245, 138, .08); border-color: var(--phos); }
+.look-nav { display: flex; gap: 8px; }
+.look-nav button, .look-close { background: transparent; border: 1px solid var(--edge); color: var(--bone); font: 400 16px/1 'IBM Plex Mono', monospace; padding: 9px 14px; cursor: pointer; }
+.look-nav button:hover:not(:disabled), .look-close:hover { border-color: var(--phos); color: var(--phos); }
+.look-nav button:disabled { opacity: .3; cursor: default; }
+.look-close { position: absolute; top: 10px; right: 10px; padding: 6px 11px; font-size: 20px; background: rgba(7, 8, 7, .8); }
+@media (max-width: 760px) {
+  .look-inner { grid-template-columns: 1fr; }
+  .look-fig { aspect-ratio: auto; height: min(60vh, calc((100vw - 24px) * 1.25)); }
+}
+
+/* the frame each piece is painted in: whole and on the page (so it is not throttled), but unseen */
+.oss-render { position: fixed; left: 0; top: 0; width: 440px; height: 550px; border: 0; opacity: 0; pointer-events: none; z-index: -1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

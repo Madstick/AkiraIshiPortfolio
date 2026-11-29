@@ -848,7 +848,7 @@ video::-webkit-media-controls-toggle-closed-captions-button,
 
 .side-projects-featured {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);   /* four featured: The Ossuary wall, Connecting, Jardin, Technosignatures */
   gap: 1.5rem;
   max-width: 1200px;
   margin: 0 auto 2rem;

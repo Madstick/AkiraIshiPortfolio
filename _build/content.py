@@ -401,7 +401,9 @@ WORKS = [
             "crâne, qui continue de regarder. Entre 45 % et 80 % du crâne reste, pour toujours, on-chain. Il meurt une fois, et "
             "rien ne revient. Tous les délais sont comptés en blocs Bitcoin : personne, pas même l'artiste, ne peut dire "
             "exactement quand viendra l'heure.")],
-        links=[('marketplace', ('Marketplace', 'Marketplace'), 'https://ord-dropz.xyz/marketplace/listing_1793486870975'),
+        links=[('live', ('The ossuary: every piece minted, as it is now', "L'ossuaire : chaque pièce frappée, telle qu'elle est"),
+                'https://akiraishi.com/Ossuary'),
+               ('marketplace', ('Marketplace', 'Marketplace'), 'https://ord-dropz.xyz/marketplace/listing_1793486870975'),
                ('inscription', ('Parent inscription', 'Inscription parente'),
                 'https://ordinals.com/inscription/ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0')],
         inscription=('ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0',
@@ -617,6 +619,10 @@ LATEST_TILES = ['the-ossuary', 'beaties', 'connecting', 'jardin-algorithmique']
 
 # Smaller projects around the works (formerly the Reliquary's side quests), listed in the About page
 SIDE = [
+    dict(title='The Ossuary, the wall',
+         line=('Every piece minted, laid to rest in mint order, as it is right now on the block clock',
+               "Chaque pièce frappée, déposée dans l'ordre de frappe, telle qu'elle est maintenant au rythme des blocs"),
+         url='https://akiraishi.com/Ossuary'),
     dict(title='Connecting, real time',
          line=('The live version of Connecting, reacting directly to the Bitcoin chain', 'La version en direct de Connecting, qui réagit directement à la chaîne Bitcoin'),
          url='https://akiraishi.com/Connecting.html'),
