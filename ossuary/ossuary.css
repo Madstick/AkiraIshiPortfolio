@@ -40,6 +40,12 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
 .legend { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 11px; letter-spacing: .1em; color: var(--dim); }
 .legend li::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--c); box-shadow: 0 0 8px var(--c); }
 .legend b { color: var(--bone); font-weight: 500; }
+.collect {
+  display: inline-block; margin-top: 18px; padding: 12px 18px; border: 1px solid #2b5f3a; color: var(--phos); text-decoration: none;
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; background: rgba(95, 245, 138, .04);
+  box-shadow: 0 0 18px rgba(95, 245, 138, .08); transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.collect:hover, .collect:focus-visible { background: rgba(95, 245, 138, .1); border-color: var(--phos); box-shadow: 0 0 26px rgba(95, 245, 138, .2); outline: none; }
 .hint { margin-top: 10px; font-size: 11px; letter-spacing: .08em; color: var(--faint); }
 [data-state="0"] { --c: var(--state-0); } [data-state="1"] { --c: var(--state-1); } [data-state="2"] { --c: var(--state-2); }
 [data-state="3"] { --c: var(--state-3); } [data-state="4"] { --c: var(--state-4); } [data-state="5"] { --c: var(--state-5); }
