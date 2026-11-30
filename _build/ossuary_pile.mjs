@@ -9,9 +9,9 @@
 
    Units: u, the wall is WIDTH u wide; y up from the floor; the angle is counter-clockwise. Everything is deterministic
    (one seed per piece), so the same list always gives the same pile. */
-export const WIDTH = 12.5, FW = 1.3;
+export const WIDTH = 10, FW = 1.3;
 const BW = 96, BH = 120, CPU = BW / FW, FH = FW * BH / BW;
-const G = 30, DT = 1 / 240, MU = 0.42, REST = 0.08, MAXA = 0.55, SHRINK = 0.9, UPRIGHT = 90;
+const G = 30, DT = 1 / 240, MU = 0.42, REST = 0.08, MAXA = 0.55, SHRINK = 0.9, UPRIGHT = 90, PAD = 0.07;   // PAD: skulls keep this much apart, each, so one resting on others sits up on them, mostly in view
 
 function xmur3(t) { let n = 1779033703 ^ t.length; for (let e = 0; e < t.length; e++) n = Math.imul(n ^ t.charCodeAt(e), 3432918353), n = n << 13 | n >>> 19; return () => (n = Math.imul(n ^ n >>> 16, 2246822507), n = Math.imul(n ^ n >>> 13, 3266489909), (n ^= n >>> 16) >>> 0); }
 function sfc32(t, n, e, a) { return () => { let o = (t >>>= 0) + (n >>>= 0) | 0; return t = n ^ n >>> 9, n = (e >>>= 0) + (e << 3) | 0, o = o + (a = (a >>>= 0) + 1 | 0) | 0, e = (e = e << 21 | e >>> 11) + o | 0, (o >>> 0) / 4294967296; }; }
@@ -84,9 +84,9 @@ export function pile(bodies) {
                 if (y - r < 0) contacts.push([0, 1, r - y, ox, oy - r]);
                 if (x - r < 0) contacts.push([1, 0, r - x, ox - r, oy]);
                 if (x + r > WIDTH) contacts.push([-1, 0, x + r - WIDTH, ox + r, oy]);
-                for (const s of near(x, y, r + 0.8)) {
-                    const dx = x - s[0], dy = y - s[1], d = Math.hypot(dx, dy), pen = r + s[2] - d;
-                    if (pen > 0 && d > 1e-9) { const nx = dx / d, ny = dy / d; contacts.push([nx, ny, pen, ox - nx * r, oy - ny * r]); onSkulls = true; }
+                for (const s of near(x, y, r + 0.8 + 2 * PAD)) {
+                    const dx = x - s[0], dy = y - s[1], d = Math.hypot(dx, dy), pen = r + s[2] + 2 * PAD - d;
+                    if (pen > 0 && d > 1e-9) { const nx = dx / d, ny = dy / d; contacts.push([nx, ny, pen, ox - nx * (r + PAD), oy - ny * (r + PAD)]); onSkulls = true; }
                 }
             }
             // sequential impulses: no going in, friction along

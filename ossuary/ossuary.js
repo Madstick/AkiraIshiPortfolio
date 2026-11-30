@@ -12,7 +12,7 @@
 
     const M = window.OSSUARY_MODELS || { w: 96, h: 120, anchor: null, pieces: {} };
     const MINTED = window.OSSUARY_MINTED || [];
-    const SLOTS = 666, COLS = 12, STEP = 48;   // the wall is about 12 skulls wide
+    const SLOTS = 666, STEP = 48;
     const DAY = 144, YEAR = 365 * DAY, HOUR_B = DAY / 24;
     const BW = M.w, BH = M.h, NPIX = BW * BH;
     const EPOCHS = [
@@ -149,70 +149,49 @@
         return pic;
     }
 
-    /* ---------- the loose bones, tinted ---------- */
-    let bonesP = null;
-    function boneSheets() {
-        if (bonesP) return bonesP;
-        bonesP = loadImage('/ossuary/models/bones.png').then((im) => {
-            const w = im.width, h = im.height, src = pixelsOf(im, w, h);
-            // grey + alpha comes back as RGBA (r = g = b = grey): three sheets, dim to bright, the colour of old bone in green light
-            return [0.38, 0.56, 0.76].map((k) => {
-                const c = document.createElement('canvas'); c.width = w; c.height = h;
-                const x = c.getContext('2d'), out = x.createImageData(w, h), d = out.data;
-                for (let i = 0; i < src.length; i += 4) {
-                    const g = Math.pow(src[i] / 255, 1.15) * k;
-                    d[i] = Math.round(255 * clamp(g * 0.74, 0, 1)); d[i + 1] = Math.round(255 * clamp(g * 0.9, 0, 1)); d[i + 2] = Math.round(255 * clamp(g * 0.7, 0, 1)); d[i + 3] = src[i + 3];
-                }
-                x.putImageData(out, 0, 0);
-                return c;
-            });
+    /* ---------- the crypt: the wall of bones (raymarched by the build), a few loose bones on the floor ---------- */
+    let cryptP = null;
+    function crypt() {
+        if (cryptP) return cryptP;
+        const wallP = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = '/ossuary/models/wall.webp'; });
+        const bonesP = loadImage('/ossuary/models/bones.png').then((im) => {
+            const w = im.width, h = im.height, src = pixelsOf(im, w, h);   // grey + alpha, as RGBA
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const x = c.getContext('2d'), out = x.createImageData(w, h), d = out.data;
+            for (let i = 0; i < src.length; i += 4) { const g = Math.pow(src[i] / 255, 1.1) * 0.8; d[i] = 255 * g; d[i + 1] = 255 * g * 0.98; d[i + 2] = 255 * g * 0.9; d[i + 3] = src[i + 3]; }
+            x.putImageData(out, 0, 0);
+            return c;
         });
-        return bonesP;
+        return (cryptP = Promise.all([wallP, bonesP]).then(([wallImg, bones]) => ({ wallImg, bones })));
     }
 
     /* ---------- the pile ----------
        Where each piece lies was worked out by the build (_build/ossuary_pile.mjs): each skull a few circles inside its
        outline, let fall in mint order near the middle of the crypt, knocking, rolling down the slope and leaning on what
        it rests on until it lies still, then frozen there. So the pile is a mound that slumps out to the walls, and nothing
-       moves once laid. Units: u (the wall is WIDTH u wide); pos = the frame's middle (x, y up from the floor) and its
+       moves once laid. Units: u (the crypt is WIDTH u wide); pos = the frame's middle (x, y up from the floor) and its
        angle (counter-clockwise); circ = the circles, in u about the frame's middle. */
-    const WIDTH = COLS + 0.5, FW = 1.3, FH = FW * BH / BW, FLOOR = 0.8, TOPM = 0.9;
+    const WIDTH = M.width || 10, FW = 1.3, FH = FW * BH / BW, FLOOR = 0.75, TOPM = 0.6;
+    const TILEH = (M.wall ? M.wall.rows * M.wall.ch : 4.08);   // the wall picture repeats upward every TILEH u
     const laid = pieces.filter((p) => p.model && p.model.pos && p.model.circ);
     const world = (p, lx, ly) => { const [x, y, a] = p.model.pos, c = Math.cos(a), s = Math.sin(a); return [x + lx * c - ly * s, y + lx * s + ly * c]; };
     const PILE = { H: 0 };
     laid.forEach((p) => p.model.circ.forEach(([lx, ly, r]) => { PILE.H = Math.max(PILE.H, world(p, lx, ly)[1] + r / 0.9); }));
-    // the wall of bones only rises a little above the pile, and grows with it
-    const WALLH = Math.max(1.6, PILE.H + 0.7);
+    // the wall shows only a little above the pile, and grows with it
+    const WALLH = Math.max(2.2, PILE.H + 1.1);
     const HEIGHT = FLOOR + WALLH + TOPM;
     const yOf = (h) => HEIGHT - FLOOR - h;   // canvas y (u) of a height above the floor
     const BYHEIGHT = laid.slice().sort((a, b) => b.model.pos[1] - a.model.pos[1]);
     laid.forEach((p) => { p.cx = p.model.pos[0]; p.cy = yOf(p.model.pos[1]); p.ang = -p.model.pos[2]; });   // canvas: y down, so the angle turns the other way
-    function makRng(s) { return makeRng('ossuary-wall~' + s); }
-    // bone ends packed close, row on row from the floor up (so the bottom of the wall stays the same as it grows), to a ragged top
-    const ENDS = [], SIDES = [], FLOORB = [];
+    // the light each piece gives: the phosphor of its own palette
+    const glowOf = (p) => { const c = (RAMPS[p.model.pal] || RAMPS.green)[150]; return c; };
+    // a few long bones and ends lying on the floor, in front of the wall
+    const FLOORB = [];
     {
-        const sx = 0.4, sy = 0.33, ragged = (x) => WALLH - 0.25 - 0.4 * (0.5 + 0.5 * Math.sin(x * 0.9 + 2)) * (0.6 + 0.4 * Math.sin(x * 2.3 + 1));
-        for (let row = 0, h = -FLOOR * 0.45; h < WALLH; row++, h += sy) {
-            const R = makRng('ends' + row);
-            for (let x = (row % 2 ? sx / 2 : 0) - 0.2; x < WIDTH + 0.2; x += sx) {
-                const e = { x: x + (R() - 0.5) * 0.1, y: yOf(h + (R() - 0.5) * 0.09), s: 0.5 + R() * 0.14, a: R() * 6.283, i: Math.floor(R() * 8), b: R() < 0.2 ? 2 : R() < 0.55 ? 1 : 0 };
-                if (h < ragged(x)) ENDS.push(e);
-            }
-        }
-        // a course of long bones lying across, every seven u of height
-        for (let b = 1; b * 7 < WALLH - 0.6; b++) {
-            const R = makRng('band' + b), y = yOf(b * 7);
-            for (let layer = 0; layer < 2; layer++) {
-                for (let x = -0.8 + layer * 1.1 + (R() - 0.5) * 0.3; x < WIDTH + 0.8; x += 2.15 + R() * 0.2) {
-                    SIDES.push({ x, y: y + (layer ? 0.15 : -0.15) + (R() - 0.5) * 0.05, len: 2.3 + R() * 0.25, a: (R() - 0.5) * 0.05, i: Math.floor(R() * 2), f: R() < 0.5, b: 2 });
-                }
-            }
-        }
-        // and some on the floor, in front
-        const R = makRng('floor');
-        for (let n = 0; n < 12; n++) FLOORB.push({ x: R() * WIDTH, y: HEIGHT - FLOOR * (0.15 + R() * 0.5), len: 1.9 + R() * 0.5, a: (R() - 0.5) * 0.5, i: Math.floor(R() * 2), f: R() < 0.5, b: R() < 0.5 ? 1 : 2 });
-        for (let n = 0; n < 22; n++) FLOORB.push({ end: true, x: R() * WIDTH, y: HEIGHT - FLOOR * (0.1 + R() * 0.4), s: 0.48 + R() * 0.12, a: R() * 6.283, i: Math.floor(R() * 8), b: 1 });
-        FLOORB.sort((a, b) => a.y - b.y);
+        const R = makeRng('ossuary-wall~floor2');
+        for (let n = 0; n < 9; n++) FLOORB.push({ x: R() * WIDTH, h: -0.12 - R() * 0.45, len: 1.5 + R() * 0.6, a: (R() - 0.5) * 0.35, i: Math.floor(R() * 2), f: R() < 0.5 });
+        for (let n = 0; n < 12; n++) FLOORB.push({ end: true, x: R() * WIDTH, h: -0.1 - R() * 0.5, s: 0.4 + R() * 0.14, a: R() * 6.283, i: Math.floor(R() * 8) });
+        FLOORB.sort((a, b) => b.h - a.h);
     }
 
     /* ---------- drawing ---------- */
@@ -223,36 +202,81 @@
     function drawTile(t) {
         const ctx = t.c.getContext('2d'), y0 = t.y0 / U, y1 = (t.y0 + t.h) / U, m = 1.2;
         const near = (y) => y > y0 - m && y < y1 + m;
-        Promise.all([boneSheets(), ...laid.filter((p) => near(p.cy)).map((p) => pictureOf(p).then((pic) => [p, pic]))]).then(([S, ...pics]) => {
+        Promise.all([crypt(), ...laid.filter((p) => near(p.cy)).map((p) => pictureOf(p).then((pic) => [p, pic]))]).then(([C, ...pics]) => {
             const pic = new Map(pics.map(([p, pc]) => [p.index, pc]));
             ctx.setTransform(DPR, 0, 0, DPR, 0, -t.y0 * DPR);
-            ctx.clearRect(0, t.y0, t.w, t.h);
+            ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
             ctx.fillStyle = '#000'; ctx.fillRect(0, t.y0, t.w, t.h);
             ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-            const end = (e) => { const s = e.s * U; ctx.save(); ctx.translate(e.x * U, e.y * U); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(s * 0.05, s * 0.08, s * 0.4, 0, 6.283); ctx.fill(); ctx.rotate(e.a); ctx.drawImage(S[e.b], e.i * 64, 0, 64, 64, -s / 2, -s / 2, s, s); ctx.restore(); };
-            const side = (b) => { const w = b.len * U, h = w / 4; ctx.save(); ctx.translate(b.x * U, b.y * U); ctx.rotate(b.a); if (b.f) ctx.scale(-1, 1); ctx.drawImage(S[b.b], b.i * 256, 64, 256, 64, -w / 2, -h / 2, w, h); ctx.restore(); };
-            for (const e of ENDS) if (near(e.y)) end(e);
-            for (const b of SIDES) if (near(b.y)) side(b);
-            // the top of the wall falls away into the dark
-            const yt = yOf(WALLH) * U, g = ctx.createLinearGradient(0, yt, 0, yt + 1.4 * U);
-            g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = g; ctx.fillRect(0, yt - 2, t.w, 1.4 * U + 2);
-            // a shadow behind each piece, then the pieces: the later (higher) ones first, so each rests behind those it lies on
-            const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-            hg.addColorStop(0, 'rgba(0,0,0,.9)'); hg.addColorStop(0.7, 'rgba(0,0,0,.6)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+            // 1. the wall, course on course from below the floor up past its top
+            for (let k = -1; k * TILEH < WALLH + 0.5; k++) {
+                const top = yOf((k + 1) * TILEH) * U, h = TILEH * U;
+                if (top > t.y0 + t.h || top + h < t.y0) continue;
+                ctx.drawImage(C.wallImg, 0, top, t.w, h + 0.5);
+            }
+            // 2. the floor: packed earth, darker where it meets the wall, and loose bones on it
+            const yf = yOf(0) * U, fg = ctx.createLinearGradient(0, yf - 0.15 * U, 0, (HEIGHT) * U);
+            fg.addColorStop(0, 'rgba(10,11,9,0)'); fg.addColorStop(0.12, 'rgba(6,7,6,.96)'); fg.addColorStop(0.3, '#121410'); fg.addColorStop(1, '#070807');
+            ctx.fillStyle = fg; ctx.fillRect(0, yf - 0.15 * U, t.w, FLOOR * U + 0.15 * U);
+            for (const b of FLOORB) {
+                ctx.save(); ctx.translate(b.x * U, yOf(b.h) * U); ctx.rotate(b.a);
+                if (b.end) { const s = b.s * U; ctx.drawImage(C.bones, b.i * 64, 0, 64, 64, -s / 2, -s / 2, s, s); }
+                else { const w = b.len * U, h = w / 4; if (b.f) ctx.scale(-1, 1); ctx.drawImage(C.bones, b.i * 256, 64, 256, 64, -w / 2, -h / 2, w, h); }
+                ctx.restore();
+            }
+            // 3. the light: only what the skulls give off, green as their phosphor, and a little that comes from nowhere
+            const lw = Math.ceil(t.w / 6), lh = Math.ceil(t.h / 6), L = document.createElement('canvas'); L.width = lw; L.height = lh;
+            const lx = L.getContext('2d'), sc = lw / t.w;
+            lx.fillStyle = 'rgb(30,33,30)'; lx.fillRect(0, 0, lw, lh);
+            lx.globalCompositeOperation = 'lighter';
             for (const p of laid) {
-                if (!near(p.cy)) continue;
-                for (const [lx, ly, r] of p.model.circ) {   // the shadow of each of its circles
-                    const [x, y] = world(p, lx, ly), R = r / 0.9 * 1.12 * U;
-                    ctx.save(); ctx.translate(x * U, yOf(y) * U + 0.04 * U); ctx.scale(R, R); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.283); ctx.fill(); ctx.restore();
+                if (Math.abs(p.cy - (y0 + y1) / 2) > (y1 - y0) / 2 + 5) continue;
+                const c = glowOf(p), x = p.cx * U * sc, y = (p.cy * U - t.y0) * sc;
+                for (const [r, a] of [[3.4, 0.2], [1.5, 0.22]]) {   // a wide soft light and a closer one
+                    const R = r * U * sc, g = lx.createRadialGradient(x, y, 0, x, y, R);
+                    g.addColorStop(0, 'rgba(' + c + ',' + a + ')'); g.addColorStop(0.45, 'rgba(' + c + ',' + (a * 0.4) + ')'); g.addColorStop(1, 'rgba(' + c + ',0)');
+                    lx.fillStyle = g; lx.fillRect(x - R, y - R, R * 2, R * 2);
                 }
             }
-            for (const p of BYHEIGHT) {   // the higher ones first, so whatever lies lower is in front of what rests on it
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.drawImage(L, 0, t.y0, t.w, t.h);
+            ctx.globalCompositeOperation = 'source-over';
+            // 4. above the wall, the dark; its top edge uneven, as a wall still being built
+            const yt = yOf(WALLH) * U;
+            ctx.fillStyle = '#000'; ctx.fillRect(0, t.y0, t.w, Math.max(0, yt - t.y0));
+            const tg = ctx.createLinearGradient(0, yt, 0, yt + 1.3 * U);
+            tg.addColorStop(0, 'rgba(0,0,0,1)'); tg.addColorStop(0.5, 'rgba(0,0,0,.55)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = tg; ctx.fillRect(0, yt - 1, t.w, 1.3 * U + 1);
+            const RT = makeRng('ossuary-wall~top');
+            for (let x = 0; x < WIDTH; x += 0.35) {
+                const r = (0.35 + RT() * 0.55) * U, cx = (x + RT() * 0.3) * U, cy = yt + (RT() * 0.5) * U, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+                g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+            }
+            // 5. the air over the pile, faintly lit
+            ctx.globalCompositeOperation = 'screen';
+            for (const p of laid) {
+                if (!near(p.cy)) continue;
+                const c = glowOf(p), x = p.cx * U, y = p.cy * U, R = 1.6 * U, g = ctx.createRadialGradient(x, y, 0, x, y, R);
+                g.addColorStop(0, 'rgba(' + c + ',.07)'); g.addColorStop(1, 'rgba(' + c + ',0)');
+                ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            // 6. a shadow behind each piece, then the pieces: the higher ones first, so whatever lies lower is in front
+            const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+            hg.addColorStop(0, 'rgba(0,0,0,.85)'); hg.addColorStop(0.7, 'rgba(0,0,0,.5)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+            for (const p of laid) {
+                if (!near(p.cy)) continue;
+                for (const [lx2, ly2, r] of p.model.circ) {
+                    const [x, y] = world(p, lx2, ly2), R = r / 0.9 * 1.15 * U;
+                    ctx.save(); ctx.translate(x * U + 0.03 * U, yOf(y) * U + 0.06 * U); ctx.scale(R, R); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.283); ctx.fill(); ctx.restore();
+                }
+            }
+            for (const p of BYHEIGHT) {
                 const pc = pic.get(p.index); if (!pc) continue;
                 const w = FW * U, h = FH * U;
                 ctx.save(); ctx.translate(p.cx * U, p.cy * U); ctx.rotate(p.ang); ctx.drawImage(pc.canvas, -w / 2, -h / 2, w, h); ctx.restore();
             }
-            for (const b of FLOORB) if (near(b.y)) (b.end ? end : side)(b);
             t.drawn = true;
         });
     }

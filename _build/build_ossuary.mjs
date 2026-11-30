@@ -21,7 +21,9 @@ import zlib from 'node:zlib';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { circlesOf, pile } from './ossuary_pile.mjs';
+import { circlesOf, pile, WIDTH } from './ossuary_pile.mjs';
+import { wallBand } from './ossuary_wall.mjs';
+const WALL_PPU = 128;   // wall pixels per u (one place)
 
 // ordinals.com turns Node's own fetch away: ask through curl
 const get = url => execFileSync('curl', ['-sfL', '--max-time', '30', url], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -198,7 +200,7 @@ function profileOf(buf) {
 
 /* ---------- a small PNG writer (8-bit; colour type 2 RGB, 4 grey + alpha) ---------- */
 function png(w, h, data, type) {
-    const ch = type === 2 ? 3 : 2, raw = Buffer.alloc((w * ch + 1) * h);
+    const ch = type === 2 ? 3 : type === 4 ? 2 : 1, raw = Buffer.alloc((w * ch + 1) * h);
     for (let j = 0; j < h; j++) { raw[j * (w * ch + 1)] = 0; Buffer.from(data.buffer, data.byteOffset + j * w * ch, w * ch).copy(raw, j * (w * ch + 1) + 1); }
     const crcT = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
     const crc = b => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -213,6 +215,7 @@ if (!isMainThread) {
     for (const job of workerData.jobs) {
         const t0 = Date.now();
         if (job === 'bones') { parentPort.postMessage({ job, png: buildBones(G), ms: Date.now() - t0 }); continue; }
+        if (job.startsWith('wall:')) { const [, band, nb, ppu] = job.split(':').map(Number); parentPort.postMessage({ job, wall: wallBand(G, WIDTH, ppu, band, nb), ms: Date.now() - t0 }); continue; }
         const r = buildPiece(G, job);
         parentPort.postMessage({ job, png: r.png, meta: r.meta, ms: Date.now() - t0 });
     }
@@ -220,7 +223,8 @@ if (!isMainThread) {
 
 /* ---------- main ---------- */
 async function main() {
-    const force = process.argv.includes('--force'), forceBones = process.argv.includes('--bones');
+    const force = process.argv.includes('--force'), forceBones = process.argv.includes('--bones'), forceWall = process.argv.includes('--wall');
+    const ppuArg = process.argv.find(a => a.startsWith('--ppu=')), ppu = ppuArg ? +ppuArg.slice(6) : WALL_PPU;
     const minted = (() => { const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'ossuary/minted.js'), 'utf8'), ctx); return ctx.window.OSSUARY_MINTED; })();
     const outDir = path.join(ROOT, 'ossuary/models'); fs.mkdirSync(outDir, { recursive: true });
     const metaFile = path.join(ROOT, 'ossuary/models.js');
@@ -244,7 +248,10 @@ async function main() {
 
     const jobs = minted.filter(p => force || !old[p.id] || !fs.existsSync(path.join(outDir, p.id + '.png'))).map(p => p.id);
     if (forceBones || !fs.existsSync(path.join(outDir, 'bones.png'))) jobs.unshift('bones');
-    const meta = {};
+    const wallFile = path.join(outDir, 'wall.webp'), NWB = Math.max(1, os.cpus().length - 1);
+    const doWall = forceWall || !fs.existsSync(wallFile);
+    if (doWall) for (let b = 0; b < NWB; b++) jobs.push(`wall:${b}:${NWB}:${ppu}`);
+    const meta = {}, wallRows = [];
     if (jobs.length) {
         const nw = Math.max(1, Math.min(jobs.length, os.cpus().length - 1)), lists = Array.from({ length: nw }, () => []);
         jobs.forEach((j, i) => lists[i % nw].push(j));
@@ -252,6 +259,7 @@ async function main() {
         await Promise.all(lists.map(l => new Promise((res, rej) => {
             const w = new Worker(fileURLToPath(import.meta.url), { workerData: { code, jobs: l } });
             w.on('message', m => {
+                if (m.wall) { wallRows.push(m.wall); console.log(`  ${m.job}  ${(m.ms / 1000).toFixed(1)} s`); return; }
                 fs.writeFileSync(path.join(outDir, (m.job === 'bones' ? 'bones' : m.job) + '.png'), m.png);
                 if (m.meta) meta[m.job] = m.meta;
                 console.log(`  ${m.job === 'bones' ? 'bones' : m.job.slice(0, 10) + '…'}  ${(m.ms / 1000).toFixed(1)} s, ${(m.png.length / 1024).toFixed(0)} KB`);
@@ -262,6 +270,15 @@ async function main() {
     // the tip now, so the page can tell the block height from the clock until it hears from the chain
     let anchor = oldAnchor;
     try { const h = +get('https://mempool.space/api/blocks/tip/height'), info = JSON.parse(get('https://mempool.space/api/block/' + get('https://mempool.space/api/block-height/' + h).trim())); if (h && info.timestamp) anchor = { height: h, time: info.timestamp }; } catch (e) { }
+    // the wall: the bands put together, as a grey PNG, then WebP (through Python's Pillow, if it is there)
+    if (doWall && wallRows.length) {
+        const { W, H } = wallRows[0], g = new Uint8Array(W * H);
+        for (const part of wallRows) for (const [j, row] of part.rows) g.set(row, j * W);
+        const tmp = path.join(os.tmpdir(), 'ossuary-wall.png'); fs.writeFileSync(tmp, png(W, H, g, 0));
+        try { execFileSync('python', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], "WEBP", quality=84, method=6)', tmp, wallFile]); }
+        catch (e) { fs.copyFileSync(tmp, wallFile.replace(/\.webp$/, '.png')); console.log('  (no Pillow: kept the wall as PNG)'); }
+        console.log(`  wall ${W} x ${H}, ${(fs.statSync(wallFile).size / 1024).toFixed(0)} KB`);
+    }
     // the pile: each skull as a few circles inside its outline, let fall in mint order (see ossuary_pile.mjs)
     const laid = minted.filter(p => meta[p.id] || old[p.id]);
     const circ = laid.map(p => circlesOf(profileOf(fs.readFileSync(path.join(outDir, p.id + '.png')))));
@@ -272,7 +289,7 @@ async function main() {
         return JSON.stringify(p.id) + ':' + JSON.stringify({ n: p.n, height: p.height, number: p.number, pal: m.pal, tEnd: m.tEnd, pos: pos[i], circ: circ[i].map(c => c.map(r4)), traits: m.traits }); });
     const NL = String.fromCharCode(10);
     fs.writeFileSync(metaFile, '/* Generated by _build/build_ossuary.mjs: do not edit. One entry per minted piece (see ossuary/minted.js). */' + NL +
-        'window.OSSUARY_MODELS = {w:' + BW + ',h:' + BH + ',anchor:' + JSON.stringify(anchor) + ',pieces:{' + NL + lines.join(',' + NL) + NL + '}};' + NL);
+        'window.OSSUARY_MODELS = {w:' + BW + ',h:' + BH + ',width:' + WIDTH + ',wall:{rows:12,ch:0.34},anchor:' + JSON.stringify(anchor) + ',pieces:{' + NL + lines.join(',' + NL) + NL + '}};' + NL);
     console.log(`ossuary/models.js: ${lines.length} piece(s)` + (anchor ? `, tip ${anchor.height}` : ''));
 }
 if (isMainThread) main().catch(e => { console.error(e); process.exit(1); });
