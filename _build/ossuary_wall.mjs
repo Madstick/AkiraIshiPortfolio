@@ -22,7 +22,7 @@ export function wallBand(G, width, ppu, band, nb) {
         let b = bones.get(key); if (b) return b;
         const u = hash(r, c, 0);
         const back = r >= 1000;   // the second layer, set back in the gaps
-        b = { kind: u < 0.46 ? 0 : u < 0.88 ? 1 : 2, s: (back ? 0.95 : 1.02) + 0.3 * hash(r, c, 1), th: hash(r, c, 2) * Math.PI * 2, dx: (hash(r, c, 3) - 0.5) * 0.06, dy: (hash(r, c, 4) - 0.5) * 0.05,
+        b = { kind: u < 0.34 ? 0 : u < 0.5 ? 3 : u < 0.9 ? 1 : 2, s: (back ? 0.95 : 1.02) + 0.3 * hash(r, c, 1), th: hash(r, c, 2) * Math.PI * 2, dx: (hash(r, c, 3) - 0.5) * 0.06, dy: (hash(r, c, 4) - 0.5) * 0.05,
             z: (back ? -0.3 : -0.17) + 0.22 * Math.pow(hash(r, c, 5), 1.5), tx: (hash(r, c, 6) - 0.5) * 0.3, ty: (hash(r, c, 7) - 0.5) * 0.22,
             alb: 0.3 + 0.65 * Math.pow(hash(r, c, 8), 0.7), o: hash(r, c, 9) * 50, k2: 0.085 + 0.03 * hash(r, c, 10) };
         b.c = Math.cos(b.th); b.sn = Math.sin(b.th); bones.set(key, b); return b;
@@ -36,16 +36,19 @@ export function wallBand(G, width, ppu, band, nb) {
             d = smin(d, sdCapsule(x, y, z, 0, 0, -0.07, 0.02 * s, 0.05 * s, -0.01, 0.07 * s), 0.04);
             d = smin(d, E(x, y, z, 0.02 * s, 0.06 * s, 0, 0.15 * s, 0.15 * s, 0.15 * s), 0.03);
             d = smin(d, E(x, y, z, -0.11 * s, -0.07 * s, -0.09, 0.09 * s, 0.08 * s, 0.1 * s), 0.05);
-        } else if (b.kind === 1) {   // a knee: two knuckles and the notch between
-            d = smin(d, E(x, y, z, 0.075 * s, 0.005, -0.015, 0.1 * s, 0.112 * s, 0.11 * s), 0.06);
-            d = smin(d, E(x, y, z, -0.072 * s, -0.005, -0.02, b.k2 * s, 0.105 * s, 0.1 * s), 0.06);
-            d = smaxS(d, -E(x, y, z, 0, -0.04 * s, 0.085, 0.022 * s, 0.07 * s, 0.05), 0.02);
+        } else if (b.kind === 1) {   // a knee: two knuckles, meeting in a soft valley
+            d = smin(d, E(x, y, z, 0.072 * s, 0.005, -0.015, 0.1 * s, 0.112 * s, 0.11 * s), 0.06);
+            d = smin(d, E(x, y, z, -0.07 * s, -0.005, -0.02, b.k2 * s, 0.105 * s, 0.1 * s), 0.06);
+        } else if (b.kind === 3) {   // the top of a shin bone: broad and flattish, two shallow dishes
+            d = smin(d, E(x, y, z, 0, 0, -0.03, 0.135 * s, 0.11 * s, 0.07 * s), 0.07);
+            d = smaxS(d, -E(x, y, z, 0.05 * s, 0.01, 0.07, 0.05 * s, 0.06 * s, 0.05), 0.04);
+            d = smaxS(d, -E(x, y, z, -0.05 * s, -0.01, 0.07, 0.045 * s, 0.055 * s, 0.05), 0.04);
         } else {                     // sawn or broken: a ring of bone round the hollow of the marrow
             const an = Math.atan2(y, x), rr = Math.hypot(x, y) * (1 + 0.08 * Math.sin(an * 2 + b.o)), ro = 0.1 * s;
-            const cut = z + (b.o > 25 ? 0.05 * Math.sin(an * 3 + b.o) + 0.03 * Math.sin(an * 7) : 0.012 * Math.sin(an * 5));   // broken jagged, or sawn
-            d = smaxS(rr - ro, cut, 0.015); d = smaxS(d, -(Math.max(rr - 0.05 * s, cut - 0.06)), 0.01);
+            const cut = z + (b.o > 25 ? 0.03 * Math.sin(an * 2 + b.o) + 0.012 * Math.sin(an * 5 + b.o) : 0.02 * (x * 0.6 + y * 0.8) / ro);   // broken, or sawn at a slant
+            d = smaxS(rr - ro, cut, 0.02); d = smaxS(d, -(Math.max(rr - 0.048 * s, cut - 0.05)), 0.02);
         }
-        return d + 0.005 * noise3(x * 28 + b.o, y * 28, z * 28);
+        return d;   // (no fine bump: the noise's lattice showed as a grid on every bone)
     };
     const sdf = (x, y, z, want) => {
         let best = z + 0.62, who = null;   // the earth behind
@@ -80,8 +83,10 @@ export function wallBand(G, width, ppu, band, nb) {
             if (!hit) continue;
             sdf(x, y, z, w);
             const n = gradOf(f, x, y, z), rd = [0, 0, -1];
-            const alb = w.who ? w.who.alb * (0.85 + 0.15 * noise3(x * 6 + w.who.o, y * 6, z * 6)) : 0.16;
-            let L = lightAt(S, f, x, y, z, n, rd, alb, w.who ? 0.12 : 0.02, 18);
+            // old bone: stained in patches, darker where earth has settled on it
+            const st = w.who ? 0.5 + 0.5 * noise3(x * 3.1 + w.who.o, y * 3.1, z * 3.1) : 0;
+            const alb = w.who ? w.who.alb * (0.78 + 0.22 * st) * (1 - 0.18 * Math.max(0, -n[1])) : 0.12;
+            let L = lightAt(S, f, x, y, z, n, rd, alb, w.who ? 0.045 : 0.01, 12);
             L *= 0.55 + 0.45 * Math.max(0, Math.min(1, (z + 0.45) / 0.45));   // deeper in, darker
             row[i] = Math.round(Math.max(0, Math.min(1, L)) * 255);
         }

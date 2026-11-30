@@ -117,6 +117,10 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
 .look-age { font-size: 12px; color: #aab3aa; letter-spacing: .05em; }
 .look-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; border-top: 1px solid var(--edge); padding-top: 14px; }
 .look-facts dt { color: var(--faint); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.look-holder { grid-column: 1 / -1; }
+.look-holder a { color: var(--phos); text-decoration: none; border-bottom: 1px solid rgba(95, 245, 138, .35); }
+.look-holder a:hover, .look-holder a:focus-visible { border-bottom-color: var(--phos); }
+.look-unknown { color: var(--dim); }
 .look-traits { list-style: none; padding: 12px 0 0; border-top: 1px solid var(--edge); display: grid; gap: 4px; font-size: 11px; letter-spacing: .06em; color: #aab3aa; }
 .look-traits span { display: inline-block; min-width: 92px; color: var(--faint); }
 .look-link { margin-top: auto; display: inline-block; padding: 12px 14px; border: 1px solid #2b5f3a; color: var(--phos); text-decoration: none; font: 400 12px/1.3 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }

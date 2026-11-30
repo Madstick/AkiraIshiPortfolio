@@ -64,13 +64,13 @@
         en: {
             taken: (n) => n + ' of ' + SLOTS + ' places taken', block: (h, est) => 'Bitcoin block ' + h.toLocaleString('en') + (est ? ' (estimated)' : ''),
             day: (d) => d < 1 ? 'Minted today' : 'Day ' + d + ' since its mint', minted: 'Minted in block', number: 'Inscription',
-            link: 'See the inscription on ordinals.com', close: 'Close', prev: 'Previous', next: 'Next',
+            link: 'See the inscription on ordinals.com', close: 'Close', prev: 'Previous', next: 'Next', holder: 'Held by', unknown: 'Unknown',
             missing: 'Not laid in the wall yet', place: (i) => 'Place ' + i, look: (n, s) => 'The Ossuary #' + n + ', ' + s + ': look closer',
         },
         fr: {
             taken: (n) => n + ' places occupées sur ' + SLOTS, block: (h, est) => 'Bloc Bitcoin ' + h.toLocaleString('fr') + (est ? ' (estimé)' : ''),
             day: (d) => d < 1 ? 'Frappée aujourd’hui' : 'Jour ' + d + ' depuis sa frappe', minted: 'Frappée au bloc', number: 'Inscription',
-            link: 'Voir l’inscription sur ordinals.com', close: 'Fermer', prev: 'Précédente', next: 'Suivante',
+            link: 'Voir l’inscription sur ordinals.com', close: 'Fermer', prev: 'Précédente', next: 'Suivante', holder: 'Détenue par', unknown: 'Inconnu',
             missing: 'Pas encore déposée dans le mur', place: (i) => 'Place ' + i, look: (n, s) => 'The Ossuary #' + n + ', ' + s + ' : regarder de près',
         },
     }[lang];
@@ -80,7 +80,7 @@
     const pieces = MINTED.slice(0, SLOTS).map((m, i) => {
         const d = M.pieces[m.id] || null;
         return { id: m.id, index: i, n: m.n || (d && d.n) || i + 1, height: m.height || (d && d.height), number: m.number ?? (d && d.number),
-            model: d, fate: fateOf(m.id) };
+            model: d, fate: fateOf(m.id), holder: typeof m.holder === 'string' && /^[A-Za-z0-9_]{1,15}$/.test(m.holder.replace(/^@/, '')) ? m.holder.replace(/^@/, '') : null };
     });
 
     /* ---------- the clock: from the time, until the chain answers ---------- */
@@ -401,6 +401,8 @@
         const facts = [];
         if (p.height) facts.push('<div><dt>' + W.minted + '</dt><dd>' + p.height.toLocaleString(lang) + '</dd></div>');
         if (p.number != null) facts.push('<div><dt>' + W.number + '</dt><dd>#' + p.number.toLocaleString(lang) + '</dd></div>');
+        facts.push('<div class="look-holder"><dt>' + W.holder + '</dt><dd>' + (p.holder
+            ? '<a href="https://x.com/' + p.holder + '" target="_blank" rel="noopener">@' + p.holder + ' ↗</a>' : '<span class="look-unknown">' + W.unknown + '</span>') + '</dd></div>');
         document.getElementById('look-facts').innerHTML = facts.join('');
         const tr = document.getElementById('look-traits'), rows = ok ? p.model.traits : [];
         tr.innerHTML = rows.map((t) => '<li><span>' + t[0].replace(/[<>&]/g, '') + '</span>' + t[1].replace(/[<>&]/g, '') + '</li>').join('');
