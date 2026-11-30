@@ -57,11 +57,8 @@
     const KANA = 'ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ', GLYPHS = [...KANA, ...'0123456789', ...'Z:."=*+-<>¦|╌'], NK = GLYPHS.length, NKANA = [...KANA].length, NL = 40;
 
     /* ---------- words (English, French) ---------- */
-    let lang = 'en';
-    try { lang = (localStorage.getItem('akira-lang') || navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en'; } catch (e) { /* private mode */ }
-    document.documentElement.lang = lang;
+    const lang = 'en';   // the site is in English only
     const W = {
-        en: {
             taken: (n) => n + ' of ' + SLOTS + ' places taken', block: (h, est) => 'Bitcoin block ' + h.toLocaleString('en') + (est ? ' (estimated)' : ''),
             day: (d) => d < 1 ? 'Minted today' : 'Day ' + d + ' since its mint', minted: 'Minted in block', number: 'Inscription',
             link: 'See the inscription on ordinals.com', close: 'Close', prev: 'Previous', next: 'Next', holder: 'Held by', unknown: 'Unknown',
@@ -72,21 +69,7 @@
             next: ['is laid in the pile', 'turns', 'begins to lose its face', 'becomes bone', 'begins to lose its bone', 'reaches what is left'],
             seeAll: (n) => 'See the whole ossuary ↓ (' + n + ' pieces)', cutBack: 'Cut it back ↑',
             still: 'Nothing left to change. What is left stays.', range: 'Time: drag back to the first mint, or into the future',
-        },
-        fr: {
-            taken: (n) => n + ' places occupées sur ' + SLOTS, block: (h, est) => 'Bloc Bitcoin ' + h.toLocaleString('fr') + (est ? ' (estimé)' : ''),
-            day: (d) => d < 1 ? 'Frappée aujourd’hui' : 'Jour ' + d + ' depuis sa frappe', minted: 'Frappée au bloc', number: 'Inscription',
-            link: 'Voir l’inscription sur ordinals.com', close: 'Fermer', prev: 'Précédente', next: 'Suivante', holder: 'Détenue par', unknown: 'Inconnu',
-            missing: 'Pas encore déposée dans le mur', place: (i) => 'Place ' + i, look: (n, s) => 'The Ossuary #' + n + ', ' + s + ' : regarder de près',
-            viewing: ' (dans le temps)', now: 'Maintenant', back: 'Revenir à maintenant', play: 'Faire défiler la pile dans le temps', pause: 'Pause',
-            ago: (d) => 'il y a ' + d, inn: (d) => 'dans ' + d, units: [['minute', 'minutes'], ['heure', 'heures'], ['jour', 'jours'], ['mois', 'mois'], ['an', 'ans']],
-            past: ['a été déposée dans la pile', 'a tourné : quelque chose s’est arrêté', 'a commencé à perdre son visage', 'n’est plus qu’os', 'a commencé à perdre ses os', 'a atteint ce qui reste'],
-            next: ['est déposée dans la pile', 'tourne', 'commence à perdre son visage', 'devient os', 'commence à perdre ses os', 'atteint ce qui reste'],
-            seeAll: (n) => 'Voir tout l’ossuaire ↓ (' + n + ' pièces)', cutBack: 'Le couper à nouveau ↑',
-            still: 'Plus rien ne change. Ce qui reste demeure.', range: 'Le temps : remontez jusqu’à la première frappe, ou allez dans le futur',
-        },
-    }[lang];
-    document.querySelectorAll('[data-en]').forEach((el) => { if (lang === 'fr' && el.dataset.fr) el.textContent = el.dataset.fr; });
+    };
 
     /* ---------- the pieces ---------- */
     const pieces = MINTED.slice(0, SLOTS).map((m, i) => {

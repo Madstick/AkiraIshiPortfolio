@@ -24,10 +24,6 @@ img, video { display: block; max-width: 100%; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px 10px; z-index: 10; }
 
-/* language: both languages sit in the page, one is hidden */
-html:not([lang="fr"]) [data-l="fr"],
-html[lang="fr"] [data-l="en"] { display: none !important; }
-
 /* ---------- header ---------- */
 .top {
     display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
@@ -38,11 +34,6 @@ html[lang="fr"] [data-l="en"] { display: none !important; }
 .nav a { text-decoration: none; }
 .nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
-.lang { display: inline-flex; gap: 4px; color: var(--faint); }
-.lang button {
-    font: inherit; color: inherit; background: none; border: 0; padding: 2px 3px; cursor: pointer;
-}
-.lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
 
 /* ---------- shared bits ---------- */
 .label { font: 400 12px 'IBM Plex Mono', monospace; letter-spacing: .04em; text-transform: uppercase; }

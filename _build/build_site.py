@@ -63,8 +63,8 @@ def esc(s):
 
 
 def bi(pair):
-    """A text in both languages; the page shows the one that matches <html lang>."""
-    return '<span data-l="en">%s</span><span data-l="fr">%s</span>' % (esc(pair[0]), esc(pair[1]))
+    """The site is in English only: of the (English, French) pairs in content.py, only the English is written."""
+    return esc(pair[0])
 
 
 def chain_html(code):
@@ -117,18 +117,18 @@ def media_tag(w, cls='', lazy=True, sizes_attr=True):
     """The artwork itself: video for the Ossuary, otherwise an image (gif / animated webp stay animated)."""
     m = w['media']
     kind, path, width, height = m
-    alt_en, alt_fr = w['alt']
+    alt_en = w['alt'][0]
     if kind == 'video':
         # the picture at the top of a page plays at once; the others carry their file in data-src, and site.js
         # loads and plays them only when they come near the screen (and pauses them when they leave)
         source = 'src="/%s" autoplay preload="metadata"' % url_path(path) if not lazy else 'data-src="/%s" preload="none"' % url_path(path)
         return ('<video %s poster="/%s" width="%d" height="%d" muted loop playsinline '
-                'aria-label="%s" data-alt-fr="%s" data-still="/%s" class="%s"></video>'
-                % (source, url_path(w['still']), width, height, esc(alt_en), esc(alt_fr), url_path(w['still']), cls))
+                'aria-label="%s" data-still="/%s" class="%s"></video>'
+                % (source, url_path(w['still']), width, height, esc(alt_en), url_path(w['still']), cls))
     animated = path.endswith('.gif') or w['still'] != path
     still = ' data-still="/%s"' % url_path(w['still']) if animated else ''
-    return ('<img src="/%s" width="%d" height="%d" alt="%s" data-alt-fr="%s"%s %s class="%s">'
-            % (url_path(path), width, height, esc(alt_en), esc(alt_fr), still, 'loading="lazy" decoding="async"' if lazy else 'fetchpriority="high"', cls))
+    return ('<img src="/%s" width="%d" height="%d" alt="%s"%s %s class="%s">'
+            % (url_path(path), width, height, esc(alt_en), still, 'loading="lazy" decoding="async"' if lazy else 'fetchpriority="high"', cls))
 
 
 def is_dark(w):
@@ -142,10 +142,9 @@ def head(title, title_fr, desc, url, og_image, extra=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>(function(){var l='en';try{var s=localStorage.getItem('akira-lang');if(s==='fr'||s==='en'){l=s}else if(!s){var a=navigator.languages||[navigator.language||'en'];for(var i=0;i<a.length;i++){var c=String(a[i]).toLowerCase().slice(0,2);if(c==='fr'||c==='en'){l=c;break}}}}catch(e){}document.documentElement.lang=l;var h=document.documentElement;if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){h.classList.add('fx',window.CSS&&CSS.supports&&CSS.supports('animation-timeline','view()')?'fx-sda':'fx-io')}})();</script>
+<script>(function(){var h=document.documentElement;if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){h.classList.add('fx',window.CSS&&CSS.supports&&CSS.supports('animation-timeline','view()')?'fx-sda':'fx-io')}})();</script>
 <title>%(title)s</title>
 <meta name="x-title-en" content="%(title)s">
-<meta name="x-title-fr" content="%(title_fr)s">
 <meta name="description" content="%(desc)s">
 <meta name="author" content="Akira Ishi">
 <meta name="robots" content="index, follow">
@@ -194,7 +193,6 @@ def header(current=None):
   <a class="brand" href="/">%s</a>
   <nav class="nav" aria-label="Main">
     %s
-    <span class="lang" role="group" aria-label="Language"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></span>
   </nav>
 </header>
 ''' % (bi(('Skip to content', 'Aller au contenu')), C.NAME, links)
@@ -220,7 +218,7 @@ def status_tag(w):
 
 def key_mark():
     return ('<span class="key" aria-label="A secret is hidden here" title="A secret is hidden in this work" '
-            'data-title-fr="Un secret est caché dans cette œuvre">&#9919;</span>')
+            '>&#9919;</span>')
 
 
 def fx(html, enter=(), reveal=(), cells=False, first=6):
@@ -292,7 +290,7 @@ def build_home():
         cell('beaties', '', ('Upcoming', 'À venir')),
         '<a class="cell cover dark" href="/shop.html" aria-label="Still Life Code">'
         '<img src="/images/atelier/slc-hero.webp" width="900" height="1125" alt="Still Life Code: a still life with sunflowers and oranges" '
-        'data-alt-fr="Still Life Code : une nature morte aux tournesols et aux oranges" loading="lazy" decoding="async">'
+        'loading="lazy" decoding="async">'
         '<span class="tag">%s</span></a>' % bi(('Prints', 'Tirages')),
         cell('jardin-algorithmique'), cell('four-seasons'), cell('technosignatures'),
         cell('connecting', 'dark'),
@@ -305,7 +303,7 @@ def build_home():
     out = head('Akira Ishi | Generative artist', 'Akira Ishi | Artiste génératif', desc, '/', '/images/og/home.jpg',
                extra='<link rel="preload" as="image" href="/images/projects/ossuary.webp" fetchpriority="high">\n' +
                jsonld({'@context': 'https://schema.org', '@graph': [
-                   {'@type': 'WebSite', 'name': C.NAME, 'url': C.SITE + '/', 'inLanguage': ['en', 'fr'], 'description': desc},
+                   {'@type': 'WebSite', 'name': C.NAME, 'url': C.SITE + '/', 'inLanguage': 'en', 'description': desc},
                    PERSON]}))
     out += '<body>\n' + header(None) + '''<main id="main">
 <div class="home">
@@ -392,7 +390,7 @@ def build_work():
 </section>
 %s
 <section class="sec" id="series"><div class="label">%s</div>
-  <div class="series"><a href="/shop.html" class="cell cover dark" style="aspect-ratio:4/5"><img src="/images/atelier/slc-hero.webp" width="900" height="1125" alt="Still Life Code: a still life with sunflowers and oranges" data-alt-fr="Still Life Code : une nature morte aux tournesols et aux oranges" loading="lazy" decoding="async"></a>
+  <div class="series"><a href="/shop.html" class="cell cover dark" style="aspect-ratio:4/5"><img src="/images/atelier/slc-hero.webp" width="900" height="1125" alt="Still Life Code: a still life with sunflowers and oranges" loading="lazy" decoding="async"></a>
   <div><h2 style="font:500 26px/1.2 'IBM Plex Sans',sans-serif;letter-spacing:-.015em;margin-bottom:14px">Still Life Code</h2><p>%s</p><a class="more plain-link" href="/shop.html">%s</a></div></div>
 </section>
 <section class="sec" id="other"><div class="label">%s</div><p class="note">%s</p><div class="plain-list">%s</div></section>
@@ -448,8 +446,8 @@ def build_piece(group, i, w):
         url, '' if url.startswith('https://akiraishi.com') else ' target="_blank" rel="noopener"', bi(lab), bi(kinds[kind]))
         for kind, lab, url in w['links'])
     extras = ''.join(
-        '<figure><img src="/%s" width="%d" height="%d" alt="%s" data-alt-fr="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (
-            url_path(p), wd, ht, esc(cap[0]), esc(cap[1]), bi(cap)) for p, wd, ht, cap in w['extras'])
+        '<figure><img src="/%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (
+            url_path(p), wd, ht, esc(cap[0]), bi(cap)) for p, wd, ht, cap in w['extras'])
 
     prev_w = group[i - 1] if i > 0 else None
     next_w = group[i + 1] if i < len(group) - 1 else None
