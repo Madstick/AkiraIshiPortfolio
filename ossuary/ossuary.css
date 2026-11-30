@@ -46,6 +46,15 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
   box-shadow: 0 0 18px rgba(95, 245, 138, .08); transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .collect:hover, .collect:focus-visible { background: rgba(95, 245, 138, .1); border-color: var(--phos); box-shadow: 0 0 26px rgba(95, 245, 138, .2); outline: none; }
+.calm-toggle { margin-left: 12px; border: 1px solid var(--edge); background: transparent; color: var(--dim); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; cursor: pointer; vertical-align: 1px; }
+.calm-toggle:hover, .calm-toggle:focus-visible { border-color: var(--phos); color: var(--phos); outline: none; }
+.calm-toggle[aria-pressed="false"] { color: var(--faint); }
+.calm-toggle[hidden] { display: none; }
+.sound-toggle { margin-left: 6px; }
+.sound-toggle[aria-pressed="true"] { color: var(--phos); border-color: #2b5f3a; }
+/* ambiance off: no fog, no lantern, no glitch */
+.calm .fog, .calm .lantern { display: none; }
+.calm .collect:hover, .calm .back:hover, .calm .look-link:hover, .calm .cut-btn:hover, .calm .time-now:hover, .calm .time-play:hover { animation: none !important; }
 .hint { margin-top: 10px; font-size: 11px; letter-spacing: .08em; color: var(--faint); }
 [data-state="0"] { --c: var(--state-0); } [data-state="1"] { --c: var(--state-1); } [data-state="2"] { --c: var(--state-2); }
 [data-state="3"] { --c: var(--state-3); } [data-state="4"] { --c: var(--state-4); } [data-state="5"] { --c: var(--state-5); }
@@ -70,6 +79,23 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
 .wall { position: relative; width: 100%; }
 .wall .tile { position: absolute; left: 0; width: 100%; display: block; }
 /* the rain, over the part of the wall in view; it lets every click through (no blend mode: it broke the scrolling wall, and costs phones) */
+/* the fog (WebGL, drawn small and scaled up) and the lantern, over the crypt in view */
+.fog { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 2s ease; }
+.fog.on { opacity: 1; }
+.lantern { position: absolute; left: 0; top: 0; width: 100%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(circle 430px at var(--x, 50%) var(--y, 50%), rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, .12) 55%, rgba(0, 0, 0, .5) 100%); }
+.vault-frame.lit .lantern { opacity: 1; }
+/* links and buttons tear now and then while pointed at: a brief glitch, every couple of seconds */
+@keyframes glitch-slow {   /* a tear as soon as it is pointed at, then quiet until the next cycle */
+  0% { text-shadow: -3px 0 #ff2a6d, 3px 0 #05d9e8; transform: translate(2px, -1px); clip-path: none; }
+  3% { text-shadow: 3px 0 #ff2a6d, -3px 0 #05d9e8; transform: translate(-2px, 1px); clip-path: inset(12% 0 48% 0); }
+  6% { text-shadow: -2px 0 #ff2a6d, 2px 0 #05d9e8; transform: translate(1px, 0); clip-path: inset(55% 0 8% 0); }
+  9% { text-shadow: 1px 0 #ff2a6d, -1px 0 #05d9e8; transform: none; clip-path: none; }
+  12%, 100% { text-shadow: none; transform: none; clip-path: none; }
+}
+@media (hover: hover) {
+  .collect:hover, .back:hover, .look-link:hover, .cut-btn:hover, .time-now:hover, .time-play:hover { animation: glitch-slow 2.4s steps(1, end) infinite; }
+}
 .fx { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 /* time: the scrubber and the chronicle, under the pile */
 .time { max-width: 1180px; margin: 14px auto 0; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "play range" "meta meta"; gap: 8px 14px; align-items: center; }

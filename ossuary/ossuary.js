@@ -480,6 +480,21 @@
     /* ---------- start ---------- */
     try { indexedDB.deleteDatabase('akira-ossuary'); } catch (e) { /* the pictures the first version of this page kept: no longer needed */ }
     const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the ambiance (fog, lantern, the glitch on links, the title and numbers at opening) can be turned off, and stays off
+    let CALM = false;
+    try { CALM = localStorage.getItem('akira-ossuary-calm') === '1'; } catch (e) { /* no storage: on */ }
+    document.documentElement.classList.toggle('calm', CALM);
+    (function calmToggle() {
+        const b = document.getElementById('calm-toggle'); if (!b || REDUCED) return;
+        const say = () => { b.textContent = CALM ? 'Ambiance: off' : 'Ambiance: on'; b.setAttribute('aria-pressed', CALM ? 'false' : 'true'); };
+        b.hidden = false; say();
+        b.addEventListener('click', () => {
+            CALM = !CALM; say();
+            document.documentElement.classList.toggle('calm', CALM);
+            try { localStorage.setItem('akira-ossuary-calm', CALM ? '1' : '0'); } catch (e) { /* this visit only */ }
+            document.dispatchEvent(new CustomEvent('ossuary:calm'));
+        });
+    })();
     // the pieces this browser has not seen yet fall onto the pile (all of them, on a first visit)
     try {
         const seen = new Set(JSON.parse(localStorage.getItem('akira-ossuary-seen') || '[]'));
@@ -789,6 +804,187 @@
         // the new ones fall once their pictures are ready
         const fresh = laid.filter((p) => HIDDEN.has(p.index));
         if (fresh.length) Promise.all(fresh.map(pictureOf)).then(() => scheduleFalls(fresh));
+    })();
+
+
+    /* ---------- the fog: a light mist drifting low over the pile ----------
+       One WebGL triangle and a few octaves of noise, drawn at a quarter (a fifth on phones) of the resolution and
+       scaled up, about 24 frames a second, over the part of the crypt in view only. Paused like the rain; none for
+       reduced motion, or without WebGL. */
+    (function fog() {
+        if (REDUCED) return;
+        const frame = scroller.parentNode, cv = document.createElement('canvas');
+        cv.className = 'fog'; cv.setAttribute('aria-hidden', 'true');
+        frame.insertBefore(cv, frame.querySelector('.fx') || frame.querySelector('.rain'));
+        let gl = null;
+        try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) { /* no fog */ }
+        if (!gl) { cv.remove(); return; }
+        const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+        const FS = 'precision mediump float;uniform float t;uniform vec2 r;' +
+            'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
+            'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}' +
+            'float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}' +
+            'void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=uv*vec2(r.x/r.y,1.)*2.2;' +
+            'float q=fbm(p+vec2(t*.03,-t*.008));float m=fbm(p*1.35+vec2(q*1.6+t*.02,q*.7-t*.012));' +
+            'float low=smoothstep(1.,.0,uv.y);float a=smoothstep(.32,.82,m)*(.3+.7*low)*.34;' +
+            'gl_FragColor=vec4(vec3(.62,.82,.68)*a,a);}';
+        const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { cv.remove(); return; }
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        const uT = gl.getUniformLocation(prog, 't'), uR = gl.getUniformLocation(prog, 'r');
+        const small = () => Math.min(window.innerWidth, window.innerHeight) < 600;
+        let Wd = 0, Hd = 0;
+        function setup() {
+            const B = overlayBox(), k = small() ? 5 : 4;
+            Wd = scroller.clientWidth; Hd = B.h; if (!Wd || !Hd) return false;
+            cv.width = Math.max(1, Math.round(Wd / k)); cv.height = Math.max(1, Math.round(Hd / k));
+            cv.style.top = B.top + 'px'; cv.style.height = Hd + 'px';
+            gl.viewport(0, 0, cv.width, cv.height);
+            return true;
+        }
+        let run = false, raf = 0, last = 0, lost = false;
+        function tick(now) {
+            raf = requestAnimationFrame(tick);
+            if (now - last < 41) return; last = now;   // ~24 frames a second: mist is slow
+            gl.uniform1f(uT, now / 1000); gl.uniform2f(uR, cv.width, cv.height);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        let inView = true;
+        const want = () => inView && !document.hidden && !dialog.open && !lost && !CALM;
+        function update() {
+            if (want() && !run) { if (!Wd && !setup()) return; run = true; raf = requestAnimationFrame(tick); cv.classList.add('on'); }
+            else if (!want() && run) { run = false; cancelAnimationFrame(raf); }
+        }
+        cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; update(); cv.remove(); });
+        document.addEventListener('ossuary:calm', () => { if (CALM) { cv.classList.remove('on'); setTimeout(update, 600); } else update(); });
+        if ('IntersectionObserver' in window) new IntersectionObserver((es) => { inView = es[0].isIntersecting; update(); }).observe(scroller);
+        document.addEventListener('visibilitychange', update);
+        new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+        if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - Wd) > 1 || Math.abs(overlayBox().h - Hd) > 1) { Wd = 0; if (run) setup(); } }).observe(scroller);
+        window.addEventListener('scroll', () => { const B = overlayBox(); cv.style.top = B.top + 'px'; if (Math.abs(B.h - Hd) > 1) setup(); }, { passive: true });
+        setup(); update();
+    })();
+
+    /* ---------- the lantern: with a mouse over the crypt, a wide pool of light follows it, the rest falls darker ----------
+       A CSS gradient on one element, moved at most once a frame; only for a real pointer that hovers (not on touch). */
+    (function lantern() {
+        if (REDUCED || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const frame = scroller.parentNode, el = document.createElement('div');
+        el.className = 'lantern'; el.setAttribute('aria-hidden', 'true');
+        frame.appendChild(el);
+        let x = 0, y = 0, queued = false;
+        const place = () => {
+            queued = false;
+            const B = overlayBox(), r = frame.getBoundingClientRect();
+            el.style.top = B.top + 'px'; el.style.height = B.h + 'px';
+            el.style.setProperty('--x', (x - r.left) + 'px'); el.style.setProperty('--y', (y - r.top - B.top) + 'px');
+        };
+        document.addEventListener('ossuary:calm', () => { if (CALM) frame.classList.remove('lit'); });
+        frame.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || CALM) return; x = e.clientX; y = e.clientY; frame.classList.add('lit'); if (!queued) { queued = true; requestAnimationFrame(place); } });
+        frame.addEventListener('pointerleave', () => frame.classList.remove('lit'));
+    })();
+
+    /* ---------- the title decodes out of code, when the page opens and when pointed at ---------- */
+    (function decode() {
+        const h1 = document.querySelector('.intro h1'); if (!h1 || REDUCED) return;
+        const text = h1.textContent, POOL = [...KANA, ...'0123456789'];
+        h1.setAttribute('aria-label', text);
+        let busy = false;
+        const play = () => {
+            if (busy || CALM) return; busy = true;
+            const t0 = performance.now(), len = 1300;
+            const step = () => {
+                const k = (performance.now() - t0) / len, done = Math.floor(k * text.length);
+                h1.textContent = [...text].map((c, i) => c === ' ' || i < done ? c : POOL[Math.floor(Math.random() * POOL.length)]).join('');
+                if (k < 1) requestAnimationFrame(step); else { h1.textContent = text; busy = false; }
+            };
+            step();
+        };
+        play();
+        h1.addEventListener('mouseenter', play);
+    })();
+
+    /* ---------- the numbers roll up when the page opens: places taken, and the block ---------- */
+    (function rollIn() {
+        if (REDUCED || CALM) return;
+        const count = document.getElementById('count'), tip = document.getElementById('tip'), t0 = performance.now(), len = 1500;
+        const step = () => {
+            const k = Math.min(1, (performance.now() - t0) / len), e = 1 - Math.pow(1 - k, 3);
+            if (k < 1) {
+                // the targets are read each frame: the real block height may arrive while it rolls
+                count.textContent = W.taken(Math.round(pieces.filter((p) => !p.unborn).length * e));
+                if (TIP && VIEW == null) tip.textContent = W.block(Math.round(TIP - 900 * (1 - e)), TIP_EST);
+                requestAnimationFrame(step);
+            } else labels();
+        };
+        requestAnimationFrame(step);
+    })();
+
+
+    /* ---------- the sound of the crypt: off until the visitor asks for it ----------
+       Browsers only let sound start from a click: it comes on with the button, or with the first click anywhere on the
+       page. Turned off with the button, it stays off (clicks no longer bring it back), also on the next visit. It fades
+       out and pauses the moment the page is no longer in front (another tab, another app, the page left), and comes
+       back when it is. The file is one 52 s loop (ossuary/crypt.m4a, its end blended into its start), played by the Web
+       Audio API so it loops without a gap; an <audio> element if that is not there. */
+    (function sound() {
+        const btn = document.getElementById('sound-toggle'); if (!btn) return;
+        const SRC = '/ossuary/crypt.m4a', LOOP = 52.0, VOL = 0.55;
+        let off = false;   // turned off by the visitor
+        try { off = localStorage.getItem('akira-ossuary-sound') === 'off'; } catch (e) { /* no storage */ }
+        let on = false, ctx = null, gain = null, node = null, buf = null, loading = null, el = null;
+        const say = () => { btn.textContent = on ? 'Sound: on' : 'Sound: off'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+        btn.hidden = false; say();
+        // the encoder adds a little silence at the very start of the file: the loop begins after it
+        const lead = (b) => { const d = b.getChannelData(0), n = Math.min(d.length, Math.round(b.sampleRate * 0.3)); for (let i = 0; i < n; i++) if (Math.abs(d[i]) > 1e-4) return i / b.sampleRate; return 0; };
+        function element() {
+            if (!el) { el = new Audio(SRC); el.loop = true; el.volume = VOL; }
+            const p = el.play(); if (p && p.catch) p.catch(() => { /* not allowed yet */ });
+        }
+        async function play() {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) { element(); return; }
+            if (!ctx) { ctx = new AC(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); }
+            if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* later */ } }
+            if (!buf) {
+                try {
+                    loading = loading || fetch(SRC).then((r) => r.arrayBuffer()).then((b) => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)));
+                    buf = await loading;
+                } catch (e) { element(); return; }
+            }
+            if (!on) return;   // turned off again while it loaded
+            if (!node) {
+                const s = lead(buf) + 0.05;   // the file holds the loop played on and on: any start past the silence loops seamlessly
+                node = ctx.createBufferSource(); node.buffer = buf; node.loop = true;
+                node.loopStart = s; node.loopEnd = Math.min(buf.duration, s + LOOP);
+                node.connect(gain); node.start(0, s);
+            }
+            gain.gain.cancelScheduledValues(ctx.currentTime);
+            gain.gain.setTargetAtTime(VOL, ctx.currentTime, 0.7);   // it rises slowly
+        }
+        function hush(pause) {
+            if (el) { if (pause || !on) el.pause(); }
+            if (!ctx) return;
+            gain.gain.cancelScheduledValues(ctx.currentTime);
+            gain.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+            setTimeout(() => { if ((!on || document.hidden) && ctx.state === 'running') ctx.suspend(); }, 900);
+        }
+        function set(v, byButton) {
+            on = v; say();
+            if (byButton) { off = !v; try { if (off) localStorage.setItem('akira-ossuary-sound', 'off'); else localStorage.removeItem('akira-ossuary-sound'); } catch (e) { /* this visit only */ } }
+            if (on && !document.hidden) play(); else hush(true);
+        }
+        btn.addEventListener('click', (e) => { e.stopPropagation(); set(!on, true); });
+        // the first click anywhere on the page turns it on (unless the visitor turned it off)
+        document.addEventListener('click', () => { if (!on && !off) set(true, false); }, true);
+        // only while the page is in front
+        document.addEventListener('visibilitychange', () => { if (document.hidden) hush(true); else if (on) { if (el && !ctx) element(); else play(); } });
+        window.addEventListener('pagehide', () => hush(true));
     })();
 
 })();
