@@ -66,12 +66,22 @@
             day: (d) => d < 1 ? 'Minted today' : 'Day ' + d + ' since its mint', minted: 'Minted in block', number: 'Inscription',
             link: 'See the inscription on ordinals.com', close: 'Close', prev: 'Previous', next: 'Next', holder: 'Held by', unknown: 'Unknown',
             missing: 'Not laid in the wall yet', place: (i) => 'Place ' + i, look: (n, s) => 'The Ossuary #' + n + ', ' + s + ': look closer',
+            viewing: ' (in time)', now: 'Now', back: 'Back to now', play: 'Play the pile through time', pause: 'Pause',
+            ago: (d) => d + ' ago', inn: (d) => 'in ' + d, units: [['minute', 'minutes'], ['hour', 'hours'], ['day', 'days'], ['month', 'months'], ['year', 'years']],
+            past: ['was laid in the pile', 'turned: something has stopped', 'began to lose its face', 'is bone now', 'began to lose its bone', 'reached what is left'],
+            next: ['is laid in the pile', 'turns', 'begins to lose its face', 'becomes bone', 'begins to lose its bone', 'reaches what is left'],
+            still: 'Nothing left to change. What is left stays.', range: 'Time: drag back to the first mint, or into the future',
         },
         fr: {
             taken: (n) => n + ' places occupées sur ' + SLOTS, block: (h, est) => 'Bloc Bitcoin ' + h.toLocaleString('fr') + (est ? ' (estimé)' : ''),
             day: (d) => d < 1 ? 'Frappée aujourd’hui' : 'Jour ' + d + ' depuis sa frappe', minted: 'Frappée au bloc', number: 'Inscription',
             link: 'Voir l’inscription sur ordinals.com', close: 'Fermer', prev: 'Précédente', next: 'Suivante', holder: 'Détenue par', unknown: 'Inconnu',
             missing: 'Pas encore déposée dans le mur', place: (i) => 'Place ' + i, look: (n, s) => 'The Ossuary #' + n + ', ' + s + ' : regarder de près',
+            viewing: ' (dans le temps)', now: 'Maintenant', back: 'Revenir à maintenant', play: 'Faire défiler la pile dans le temps', pause: 'Pause',
+            ago: (d) => 'il y a ' + d, inn: (d) => 'dans ' + d, units: [['minute', 'minutes'], ['heure', 'heures'], ['jour', 'jours'], ['mois', 'mois'], ['an', 'ans']],
+            past: ['a été déposée dans la pile', 'a tourné : quelque chose s’est arrêté', 'a commencé à perdre son visage', 'n’est plus qu’os', 'a commencé à perdre ses os', 'a atteint ce qui reste'],
+            next: ['est déposée dans la pile', 'tourne', 'commence à perdre son visage', 'devient os', 'commence à perdre ses os', 'atteint ce qui reste'],
+            still: 'Plus rien ne change. Ce qui reste demeure.', range: 'Le temps : remontez jusqu’à la première frappe, ou allez dans le futur',
         },
     }[lang];
     document.querySelectorAll('[data-en]').forEach((el) => { if (lang === 'fr' && el.dataset.fr) el.textContent = el.dataset.fr; });
@@ -86,11 +96,16 @@
     /* ---------- the clock: from the time, until the chain answers ---------- */
     let TIP = null, TIP_EST = true;
     if (M.anchor) TIP = M.anchor.height + Math.floor((Date.now() / 1000 - M.anchor.time) / 600);
-    const tipQ = () => Math.floor(TIP / STEP) * STEP;
+    // VIEW: the block the time scrubber is on (null: now). HIDDEN: pieces still to fall in (shown once they land)
+    let VIEW = null;
+    const HIDDEN = new Set();
+    const liveQ = () => Math.floor(TIP / STEP) * STEP;
+    const tipQ = () => VIEW != null ? VIEW : liveQ();
     function stageAll() {
         const q = tipQ();
-        pieces.forEach((p) => { p.age = p.height ? Math.max(0, q - p.height) : 0; p.stage = stageAt(p.fate, p.age); });
+        pieces.forEach((p) => { p.unborn = !!p.height && q < p.height; p.age = p.height ? Math.max(0, q - p.height) : 0; p.stage = stageAt(p.fate, p.age); });
     }
+    const shownNow = (p) => !p.unborn && !HIDDEN.has(p.index);
 
     /* ---------- a piece's layers, and its picture at an age ---------- */
     const layers = new Map();   // id -> Promise<Uint8ClampedArray> (192 x 120 RGBA)
@@ -174,7 +189,13 @@
     const WIDTH = M.width || 10, FW = 1.3, FH = FW * BH / BW, FLOOR = 0.75, TOPM = 0.6;
     const TILEH = (M.wall ? M.wall.rows * M.wall.ch : 4.08);   // the wall picture repeats upward every TILEH u
     const laid = pieces.filter((p) => p.model && p.model.pos && p.model.circ);
-    const world = (p, lx, ly) => { const [x, y, a] = p.model.pos, c = Math.cos(a), s = Math.sin(a); return [x + lx * c - ly * s, y + lx * s + ly * c]; };
+    const raw = (p, lx, ly) => { const [x, y, a] = p.model.pos, c = Math.cos(a), s = Math.sin(a); return [x + lx * c - ly * s, y + lx * s + ly * c]; };
+    // the mound is shown in the middle of the crypt (where the pieces fell is a little to one side or the other); once it
+    // reaches the walls, it no longer moves
+    let X0 = 1e9, X1 = -1e9;
+    laid.forEach((p) => p.model.circ.forEach(([lx, ly, r]) => { const x = raw(p, lx, ly)[0]; X0 = Math.min(X0, x - r / 0.9); X1 = Math.max(X1, x + r / 0.9); }));
+    const SHIFT = laid.length ? clamp(WIDTH / 2 - (X0 + X1) / 2, -X0, WIDTH - X1) : 0;
+    const world = (p, lx, ly) => { const q = raw(p, lx, ly); q[0] += SHIFT; return q; };
     const PILE = { H: 0 };
     laid.forEach((p) => p.model.circ.forEach(([lx, ly, r]) => { PILE.H = Math.max(PILE.H, world(p, lx, ly)[1] + r / 0.9); }));
     // the wall shows only a little above the pile, and grows with it
@@ -182,7 +203,7 @@
     const HEIGHT = FLOOR + WALLH + TOPM;
     const yOf = (h) => HEIGHT - FLOOR - h;   // canvas y (u) of a height above the floor
     const BYHEIGHT = laid.slice().sort((a, b) => b.model.pos[1] - a.model.pos[1]);
-    laid.forEach((p) => { p.cx = p.model.pos[0]; p.cy = yOf(p.model.pos[1]); p.ang = -p.model.pos[2]; });   // canvas: y down, so the angle turns the other way
+    laid.forEach((p) => { p.cx = p.model.pos[0] + SHIFT; p.cy = yOf(p.model.pos[1]); p.ang = -p.model.pos[2]; });   // canvas: y down, so the angle turns the other way
     // the light each piece gives: the phosphor of its own palette
     const glowOf = (p) => { const c = (RAMPS[p.model.pal] || RAMPS.green)[150]; return c; };
     // a few long bones and ends lying on the floor, in front of the wall
@@ -201,8 +222,9 @@
     const TILE = 900;   // css px per canvas
     function drawTile(t) {
         const ctx = t.c.getContext('2d'), y0 = t.y0 / U, y1 = (t.y0 + t.h) / U, m = 1.2;
-        const near = (y) => y > y0 - m && y < y1 + m;
-        Promise.all([crypt(), ...laid.filter((p) => near(p.cy)).map((p) => pictureOf(p).then((pic) => [p, pic]))]).then(([C, ...pics]) => {
+        const near = (y) => y > y0 - m && y < y1 + m, gen = t.gen = (t.gen || 0) + 1, shown = laid.filter(shownNow), byh = BYHEIGHT.filter(shownNow);
+        Promise.all([crypt(), ...shown.filter((p) => near(p.cy)).map((p) => pictureOf(p).then((pic) => [p, pic]))]).then(([C, ...pics]) => {
+            if (gen !== t.gen) return;   // a newer drawing of this tile is on its way
             const pic = new Map(pics.map(([p, pc]) => [p.index, pc]));
             ctx.setTransform(DPR, 0, 0, DPR, 0, -t.y0 * DPR);
             ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -229,7 +251,7 @@
             const lx = L.getContext('2d'), sc = lw / t.w;
             lx.fillStyle = 'rgb(30,33,30)'; lx.fillRect(0, 0, lw, lh);
             lx.globalCompositeOperation = 'lighter';
-            for (const p of laid) {
+            for (const p of shown) {
                 if (Math.abs(p.cy - (y0 + y1) / 2) > (y1 - y0) / 2 + 5) continue;
                 const c = glowOf(p), x = p.cx * U * sc, y = (p.cy * U - t.y0) * sc;
                 for (const [r, a] of [[3.4, 0.2], [1.5, 0.22]]) {   // a wide soft light and a closer one
@@ -255,7 +277,7 @@
             }
             // 5. the air over the pile, faintly lit
             ctx.globalCompositeOperation = 'screen';
-            for (const p of laid) {
+            for (const p of shown) {
                 if (!near(p.cy)) continue;
                 const c = glowOf(p), x = p.cx * U, y = p.cy * U, R = 1.6 * U, g = ctx.createRadialGradient(x, y, 0, x, y, R);
                 g.addColorStop(0, 'rgba(' + c + ',.07)'); g.addColorStop(1, 'rgba(' + c + ',0)');
@@ -265,14 +287,14 @@
             // 6. a shadow behind each piece, then the pieces: the higher ones first, so whatever lies lower is in front
             const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
             hg.addColorStop(0, 'rgba(0,0,0,.85)'); hg.addColorStop(0.7, 'rgba(0,0,0,.5)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
-            for (const p of laid) {
+            for (const p of shown) {
                 if (!near(p.cy)) continue;
                 for (const [lx2, ly2, r] of p.model.circ) {
                     const [x, y] = world(p, lx2, ly2), R = r / 0.9 * 1.15 * U;
                     ctx.save(); ctx.translate(x * U + 0.03 * U, yOf(y) * U + 0.06 * U); ctx.scale(R, R); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.283); ctx.fill(); ctx.restore();
                 }
             }
-            for (const p of BYHEIGHT) {
+            for (const p of byh) {
                 const pc = pic.get(p.index); if (!pc) continue;
                 const w = FW * U, h = FH * U;
                 ctx.save(); ctx.translate(p.cx * U, p.cy * U); ctx.rotate(p.ang); ctx.drawImage(pc.canvas, -w / 2, -h / 2, w, h); ctx.restore();
@@ -313,21 +335,23 @@
         TILES.forEach((t) => io ? io.observe(t.c) : drawTile(t));
         scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - fromBottom;
     }
-    function redraw() { pictures.clear(); TILES.forEach((t) => { t.drawn = false; }); TILES.forEach((t) => { const r = t.c.getBoundingClientRect(), v = scroller.getBoundingClientRect(); if (r.bottom > v.top - 400 && r.top < v.bottom + 400) drawTile(t); }); }
+    function redraw() { TILES.forEach((t) => { t.drawn = false; }); TILES.forEach((t) => { const r = t.c.getBoundingClientRect(), v = scroller.getBoundingClientRect(); if (r.bottom > v.top - 400 && r.top < v.bottom + 400) drawTile(t); }); }
 
     function labels() {
         pieces.forEach((p) => {
             if (!p.el) return;
+            p.el.hidden = !shownNow(p);
             const s = p.model ? EPOCHS[p.stage.e].name : W.missing;
             p.el.dataset.state = p.model ? p.stage.e : '';
             p.el.dataset.label = '#' + p.n + ' · ' + s;
             p.el.setAttribute('aria-label', W.look(p.n, s));
         });
         const counts = [0, 0, 0, 0, 0, 0];
-        pieces.forEach((p) => { if (p.model) counts[p.stage.e]++; });
+        pieces.forEach((p) => { if (p.model && !p.unborn) counts[p.stage.e]++; });
         document.getElementById('legend').innerHTML = EPOCHS.map((ep, e) => counts[e] ? '<li data-state="' + e + '"><b>' + counts[e] + '</b> ' + ep.name + '</li>' : '').join('');
-        document.getElementById('count').textContent = W.taken(pieces.length);
-        document.getElementById('tip').textContent = TIP ? W.block(TIP, TIP_EST) : '';
+        document.getElementById('count').textContent = W.taken(pieces.filter((p) => !p.unborn).length);
+        document.getElementById('tip').textContent = TIP ? (VIEW != null ? W.block(VIEW, false) + W.viewing : W.block(TIP, TIP_EST)) : '';
+        if (window.__ossuaryChronicle) window.__ossuaryChronicle();
     }
 
     /* ---------- looking closer: the piece as the work shows it, in glyphs ---------- */
@@ -444,6 +468,13 @@
 
     /* ---------- start ---------- */
     try { indexedDB.deleteDatabase('akira-ossuary'); } catch (e) { /* the pictures the first version of this page kept: no longer needed */ }
+    const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the pieces this browser has not seen yet fall onto the pile (all of them, on a first visit)
+    try {
+        const seen = new Set(JSON.parse(localStorage.getItem('akira-ossuary-seen') || '[]'));
+        if (!REDUCED) laid.forEach((p) => { if (!seen.has(p.id)) HIDDEN.add(p.index); });
+        localStorage.setItem('akira-ossuary-seen', JSON.stringify(laid.map((p) => p.id)));
+    } catch (e) { /* no storage: nothing falls */ }
     stageAll(); layout(); labels();
     let lastW = wall.clientWidth;
     if ('ResizeObserver' in window) new ResizeObserver(() => { const w = wall.clientWidth; if (Math.abs(w - lastW) > 1) { lastW = w; layout(); } }).observe(wall);
@@ -459,6 +490,7 @@
         if (!TIP) return;
         stageAll(); labels();
         if (tipQ() !== before) redraw();
+        if (window.__ossuaryTime) window.__ossuaryTime();
     }
     refreshTip();
     setInterval(refreshTip, 10 * 60 * 1000);
@@ -469,7 +501,7 @@
        (each frame takes a little alpha off everything with one fill). About 20 frames a second; it stops when the wall
        is out of view, the tab is hidden or a close-up is open, and is not there at all for reduced motion. */
     (function rain() {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (REDUCED) return;
         const frame = scroller.parentNode, cv = document.createElement('canvas');
         cv.className = 'rain'; cv.setAttribute('aria-hidden', 'true');
         frame.appendChild(cv);
@@ -546,6 +578,188 @@
         new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
         if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - W) > 1 || Math.abs(scroller.clientHeight - H) > 1) { W = 0; if (run) setup(); } }).observe(scroller);
         setup(); update();
+    })();
+
+    /* ---------- time: a scrubber under the pile, and the chronicle of who changes when ----------
+       Every piece's fate is drawn from its seed, so its whole future is known: the slider runs from the first mint
+       (the left 40%: the past) to the end of the slowest one (the right 60%: the future, finer near now). The pile shown
+       is the pile at that block: pieces not minted yet are not there, the others as they were, or will be. */
+    const FIRST = laid.length ? Math.min(...laid.map((p) => p.height)) : 0;
+    const ENDB = laid.length ? Math.max(...laid.map((p) => p.height + p.fate.hour + p.fate.flesh + p.fate.bone)) : 0;
+    const NOWV = 400, range = document.getElementById('time-range'), when = document.getElementById('time-when');
+    const playB = document.getElementById('time-play'), nowB = document.getElementById('time-now');
+    function dur(blocks) {   // blocks as a time, about
+        const m = Math.abs(blocks) * 10, U2 = W.units, f = (n, k) => '~' + n + ' ' + U2[k][n === 1 ? 0 : 1];
+        if (m < 90) return f(Math.max(1, Math.round(m)), 0);
+        if (m < 48 * 60) return f(Math.round(m / 60), 1);
+        if (m < 60 * 1440) return f(Math.round(m / 1440), 2);
+        if (m < 730 * 1440) return f(Math.round(m / 43830), 3);
+        return f(+(m / 525960).toFixed(1), 4);
+    }
+    function blockOf(v) {
+        const now = liveQ();
+        if (v <= NOWV) return Math.round(FIRST + (now - FIRST) * (v / NOWV));
+        const fut = clamp(ENDB - now, 30 * DAY, 12 * YEAR);
+        return Math.round(now + fut * Math.pow((v - NOWV) / (1000 - NOWV), 2.2));
+    }
+    function showWhen() {
+        if (!TIP) return;
+        if (VIEW == null) { when.textContent = W.now + ' · ' + W.block(TIP, TIP_EST); nowB.hidden = true; return; }
+        const d = VIEW - liveQ();
+        when.textContent = (d < 0 ? W.ago(dur(d)) : W.inn(dur(d))) + ' · ' + W.block(VIEW, false);
+        nowB.hidden = false;
+    }
+    let pending = false;
+    function setView(v) {
+        VIEW = Math.abs(v - NOWV) <= 6 || !TIP ? null : blockOf(v);
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => { pending = false; stageAll(); labels(); redraw(); showWhen(); });
+    }
+    range.setAttribute('aria-label', W.range);
+    range.addEventListener('input', () => { stopPlay(); setView(+range.value); });
+    nowB.textContent = W.back;
+    nowB.addEventListener('click', () => { stopPlay(); range.value = NOWV; setView(NOWV); });
+    let playing = 0;
+    function stopPlay() { if (playing) { cancelAnimationFrame(playing); playing = 0; } playB.textContent = '▶'; playB.setAttribute('aria-label', W.play); }
+    playB.addEventListener('click', () => {
+        if (playing) { stopPlay(); return; }
+        const from = +range.value >= 995 ? 0 : +range.value, t0 = performance.now(), len = 16000 * (1000 - from) / 1000;
+        playB.textContent = '❚❚'; playB.setAttribute('aria-label', W.pause);
+        let last = 0;
+        const step = (now) => {
+            const k = Math.min(1, (now - t0) / len);
+            if (now - last > 66) { last = now; range.value = Math.round(from + (1000 - from) * k); setView(+range.value); }
+            if (k < 1) playing = requestAnimationFrame(step); else stopPlay();
+        };
+        playing = requestAnimationFrame(step);
+    });
+    playB.setAttribute('aria-label', W.play);
+    window.__ossuaryTime = showWhen;
+    if (laid.length) { document.getElementById('time').hidden = false; showWhen(); }
+
+    // the chronicle: what changes next, and what changed lately, at the block on view
+    const EVENTS = [];
+    laid.forEach((p) => {
+        const h = p.height, F = p.fate;
+        [[h, 0], [h + F.hour, 1], [h + F.hour + F.turn, 2], [h + F.hour + F.flesh, 3], [h + F.hour + F.flesh + 0.04 * F.bone, 4], [h + F.hour + F.flesh + F.bone, 5]]
+            .forEach(([b, e]) => EVENTS.push({ b, e, p }));
+    });
+    EVENTS.sort((a, b) => a.b - b.b);
+    const esc = (t) => String(t).replace(/[<>&]/g, '');
+    function chronicle() {
+        if (!TIP || !EVENTS.length) return;
+        const T = tipQ(), next = EVENTS.find((ev) => ev.b > T);
+        document.getElementById('next').innerHTML = next
+            ? '<b>#' + next.p.n + '</b> ' + esc(W.next[next.e]) + ' <span>' + esc(W.inn(dur(next.b - T))) + '</span>'
+            : esc(W.still);
+        document.getElementById('recent').innerHTML = EVENTS.filter((ev) => ev.b <= T).slice(-5).reverse()
+            .map((ev) => '<li data-state="' + ev.e + '"><b>#' + ev.p.n + '</b> ' + esc(W.past[ev.e]) + ' <span>' + esc(W.ago(dur(T - ev.b))) + '</span></li>').join('');
+    }
+    window.__ossuaryChronicle = chronicle;
+    chronicle();
+
+    /* ---------- life in the crypt: embers in the empty sockets, dust in the light, and new pieces falling in ----------
+       One more small canvas over the wall in view, cleared each frame: about 20 frames a second, faster only while a
+       piece is falling; paused like the rain, and none of it for reduced motion. */
+    (function life() {
+        if (REDUCED) return;
+        const frame = scroller.parentNode, cv = document.createElement('canvas');
+        cv.className = 'fx'; cv.setAttribute('aria-hidden', 'true');
+        frame.insertBefore(cv, frame.querySelector('.rain'));
+        const ctx = cv.getContext('2d');
+        const small = () => Math.min(window.innerWidth, window.innerHeight) < 600;
+        let Wd = 0, Hd = 0, D = 1;
+        function setup() {
+            D = small() ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
+            Wd = scroller.clientWidth; Hd = scroller.clientHeight; if (!Wd || !Hd) return false;
+            cv.width = Math.round(Wd * D); cv.height = Math.round(Hd * D);
+            cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
+            return true;
+        }
+        // an ember, and a mote, drawn once
+        const sprite = (r, stops) => { const c = document.createElement('canvas'); c.width = c.height = r * 2; const x = c.getContext('2d'), g = x.createRadialGradient(r, r, 0, r, r, r); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return c; };
+        const embers = {};
+        const emberOf = (pal) => embers[pal] || (embers[pal] = (() => { const R = RAMPS[pal] || RAMPS.green; return sprite(32, [[0, 'rgba(250,255,235,.95)'], [0.14, 'rgba(' + R[255] + ',.8)'], [0.38, 'rgba(' + R[215] + ',.22)'], [0.7, 'rgba(' + R[150] + ',.05)'], [1, 'rgba(' + R[100] + ',0)']]); })());
+        const mote = sprite(8, [[0, 'rgba(220,255,225,.9)'], [0.4, 'rgba(150,255,170,.35)'], [1, 'rgba(95,245,138,0)']]);
+        // the sockets of each skull: found by the build in its bone light (models.js `eyes`, frame pixels); a phase each
+        const sockets = new Map();
+        laid.forEach((p) => sockets.set(p.id, (p.model.eyes || []).map(([x, y, r]) => [x, y, r, Math.random() * 6.3])));
+        // dust, drifting up through the light over the pile
+        const DUST = [];
+        for (let i = 0; i < (small() ? 16 : 30); i++) DUST.push({ x: X0 + SHIFT - 0.8 + Math.random() * (X1 - X0 + 1.6), h: Math.random() * (PILE.H + 1.2), v: 0.04 + Math.random() * 0.08, ph: Math.random() * 6.3, s: 0.6 + Math.random() * 0.9, life: Math.random() });
+        // the falls: each new piece drops from above the view onto its place, one after another
+        const FALLS = [];
+        function scheduleFalls(list) {
+            const t0 = performance.now() + 500;
+            list.forEach((p, i) => FALLS.push({ p, t0: t0 + i * 320, a0: p.ang + (Math.random() - 0.5) * 0.9, done: false }));
+        }
+        const FALL = 820;   // ms to fall
+        let run = false, raf = 0, lastDraw = 0;
+        function tick(now) {
+            raf = requestAnimationFrame(tick);
+            const falling = FALLS.some((f) => !f.done);
+            if (!falling && now - lastDraw < 48) return;
+            const dt = Math.min(0.12, (now - (lastDraw || now)) / 1000); lastDraw = now;
+            const st = scroller.scrollTop, Uc = U * D;
+            ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+            ctx.globalCompositeOperation = 'lighter';
+            // embers, in the sockets of the bone
+            for (const p of laid) {
+                if (!shownNow(p) || p.stage.e < 3) continue;
+                const S = sockets.get(p.id); if (!S) continue;
+                const c = Math.cos(p.ang), s = Math.sin(p.ang);
+                for (const [sx, sy, sr, ph] of S) {
+                    const lx = ((sx + 0.5) / BW - 0.5) * FW, ly = ((sy + 0.5) / BH - 0.5) * FH;
+                    const X = (p.cx + lx * c - ly * s) * Uc, Y = ((p.cy + lx * s + ly * c) * U - st) * D;
+                    if (Y < -40 || Y > cv.height + 40) continue;
+                    const t = now / 1000, fl = 0.36 + 0.1 * Math.sin(t * 0.46 + ph) + 0.06 * Math.sin(t * 1.42 + ph * 3);   // a slow breathing, no flicker
+                    const r = sr * FW / BW * Uc * (0.85 + 0.08 * Math.sin(t * 0.26 + ph));
+                    ctx.globalAlpha = clamp(fl, 0, 1);
+                    ctx.drawImage(emberOf(p.model.pal), X - r, Y - r, r * 2, r * 2);
+                }
+            }
+            // dust in the light
+            for (const m of DUST) {
+                m.h += m.v * dt; m.ph += dt * 0.7; m.life += dt * 0.06;
+                if (m.h > PILE.H + 1.4 || m.life > 1) { m.h = Math.random() * 0.6; m.x = X0 + SHIFT - 0.8 + Math.random() * (X1 - X0 + 1.6); m.life = 0; }
+                const X = (m.x + 0.15 * Math.sin(m.ph)) * Uc, Y = (yOf(m.h) * U - st) * D;
+                if (Y < 0 || Y > cv.height) continue;
+                ctx.globalAlpha = 0.35 * Math.sin(Math.PI * m.life);
+                const r = m.s * 2.2 * D;
+                ctx.drawImage(mote, X - r, Y - r, r * 2, r * 2);
+            }
+            ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+            // the falls
+            for (const f of FALLS) {
+                if (f.done || now < f.t0) continue;
+                const p = f.p, pic = pictures.get(p.id); if (!pic) continue;
+                const k = (now - f.t0) / FALL, yTop = st / U - FH;   // from just above the view
+                let y, a;
+                if (k < 1) { y = yTop + (p.cy - yTop) * k * k; a = f.a0 + (p.ang - f.a0) * (1 - (1 - k) * (1 - k)); }
+                else if (k < 1.3) { y = p.cy - 0.07 * Math.sin(Math.PI * (k - 1) / 0.3); a = p.ang; }   // a small knock as it lands
+                else {
+                    f.done = true; HIDDEN.delete(p.index); labels(); redraw();
+                    continue;
+                }
+                const w = FW * Uc, h = FH * Uc;
+                ctx.save(); ctx.translate(p.cx * Uc, (y * U - st) * D); ctx.rotate(a); ctx.drawImage(pic.canvas, -w / 2, -h / 2, w, h); ctx.restore();
+            }
+        }
+        let inView = true;
+        const want = () => inView && !document.hidden && !dialog.open;
+        function update() {
+            if (want() && !run) { if (!Wd && !setup()) return; run = true; lastDraw = 0; raf = requestAnimationFrame(tick); }
+            else if (!want() && run) { run = false; cancelAnimationFrame(raf); }
+        }
+        if ('IntersectionObserver' in window) new IntersectionObserver((es) => { inView = es[0].isIntersecting; update(); }).observe(scroller);
+        document.addEventListener('visibilitychange', update);
+        new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+        if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - Wd) > 1 || Math.abs(scroller.clientHeight - Hd) > 1) { Wd = 0; if (run) setup(); } }).observe(scroller);
+        setup(); update();
+        // the new ones fall once their pictures are ready
+        const fresh = laid.filter((p) => HIDDEN.has(p.index));
+        if (fresh.length) Promise.all(fresh.map(pictureOf)).then(() => scheduleFalls(fresh));
     })();
 
 })();

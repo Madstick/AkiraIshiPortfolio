@@ -11,7 +11,7 @@
    (one seed per piece), so the same list always gives the same pile. */
 export const WIDTH = 10, FW = 1.3;
 const BW = 96, BH = 120, CPU = BW / FW, FH = FW * BH / BW;
-const G = 30, DT = 1 / 240, MU = 0.42, REST = 0.08, MAXA = 0.55, SHRINK = 0.9, UPRIGHT = 90, PAD = 0.07;   // PAD: skulls keep this much apart, each, so one resting on others sits up on them, mostly in view
+const G = 30, DT = 1 / 240, MU = 0.42, REST = 0.08, MAXA = 0.55, SHRINK = 0.9, UPRIGHT = 90, PAD = 0.07, LEAN = 0.65;   // LEAN: how much a skull is drawn to the middle rather than to the lowest hollow   // PAD: skulls keep this much apart, each, so one resting on others sits up on them, mostly in view
 
 function xmur3(t) { let n = 1779033703 ^ t.length; for (let e = 0; e < t.length; e++) n = Math.imul(n ^ t.charCodeAt(e), 3432918353), n = n << 13 | n >>> 19; return () => (n = Math.imul(n ^ n >>> 16, 2246822507), n = Math.imul(n ^ n >>> 13, 3266489909), (n ^= n >>> 16) >>> 0); }
 function sfc32(t, n, e, a) { return () => { let o = (t >>>= 0) + (n >>>= 0) | 0; return t = n ^ n >>> 9, n = (e >>>= 0) + (e << 3) | 0, o = o + (a = (a >>>= 0) + 1 | 0) | 0, e = (e = e << 21 | e >>> 11) + o | 0, (o >>> 0) / 4294967296; }; }
@@ -72,8 +72,18 @@ export function pile(bodies) {
         let I = 0; const L = circles.map(([x, y, r]) => { const m = r * r; I += m * (r * r / 2 + (x - cx) ** 2 + (y - cy) ** 2); return [x - cx, y - cy, r]; });
         const reach = Math.max(...L.map(([x, y, r]) => Math.hypot(x, y) + r));
         // let go above the pile, near the middle
-        const gauss = (R() + R() + R() - 1.5) * 2.6;
-        let px = Math.min(WIDTH - reach, Math.max(reach, WIDTH / 2 + gauss)), py = topAt(px - reach, px + reach) + reach + 0.4;
+        // where to let it go: the lowest hollow of the pile's surface near the middle, a gap between skulls or a place on
+        // the mound's flank (each spot: how high a ball the size of this skull would rest there; the nearer the middle,
+        // the better; a little chance in it), so the gaps fill first and the mound grows on its sides too
+        const rb = Math.min(...L.map(([x, y, r]) => r)) * 0.5 + reach * 0.5, statics = [...new Set([].concat(...grid.values()))];
+        const restAt = (x) => { let h = rb; for (const c of statics) { const dx = Math.abs(x - c[0]), q = c[2] + rb + 2 * PAD; if (dx < q) h = Math.max(h, c[1] + Math.sqrt(q * q - dx * dx)); } return h; };
+        const jit = (R() - 0.5) * 0.5;
+        let best = WIDTH / 2, bc = 1e9;
+        for (let x = reach; x <= WIDTH - reach; x += 0.04) {
+            const c = restAt(x) + LEAN * Math.abs(x - WIDTH / 2 - jit) + 0.06 * Math.sin(x * 7.3 + idx);
+            if (c < bc) { bc = c; best = x; }
+        }
+        let px = best + (R() - 0.5) * 0.08, py = topAt(px - reach, px + reach) + reach + 0.3;
         let vx = 0, vy = 0, a = (R() - 0.5) * 0.3, w = (R() - 0.5) * 0.6, still = 0;
         for (let step = 0; step < 4000; step++) {
             vy -= G * DT;
