@@ -70,6 +70,7 @@
             ago: (d) => d + ' ago', inn: (d) => 'in ' + d, units: [['minute', 'minutes'], ['hour', 'hours'], ['day', 'days'], ['month', 'months'], ['year', 'years']],
             past: ['was laid in the pile', 'turned: something has stopped', 'began to lose its face', 'is bone now', 'began to lose its bone', 'reached what is left'],
             next: ['is laid in the pile', 'turns', 'begins to lose its face', 'becomes bone', 'begins to lose its bone', 'reaches what is left'],
+            seeAll: (n) => 'See the whole ossuary ↓ (' + n + ' pieces)', cutBack: 'Cut it back ↑',
             still: 'Nothing left to change. What is left stays.', range: 'Time: drag back to the first mint, or into the future',
         },
         fr: {
@@ -81,6 +82,7 @@
             ago: (d) => 'il y a ' + d, inn: (d) => 'dans ' + d, units: [['minute', 'minutes'], ['heure', 'heures'], ['jour', 'jours'], ['mois', 'mois'], ['an', 'ans']],
             past: ['a été déposée dans la pile', 'a tourné : quelque chose s’est arrêté', 'a commencé à perdre son visage', 'n’est plus qu’os', 'a commencé à perdre ses os', 'a atteint ce qui reste'],
             next: ['est déposée dans la pile', 'tourne', 'commence à perdre son visage', 'devient os', 'commence à perdre ses os', 'atteint ce qui reste'],
+            seeAll: (n) => 'Voir tout l’ossuaire ↓ (' + n + ' pièces)', cutBack: 'Le couper à nouveau ↑',
             still: 'Plus rien ne change. Ce qui reste demeure.', range: 'Le temps : remontez jusqu’à la première frappe, ou allez dans le futur',
         },
     }[lang];
@@ -303,10 +305,29 @@
         });
     }
     let io = null;
+    /* past 100 pieces the pile is cut: the frame shows its top (the summit, the newest), and a button opens it in full.
+       Nothing scrolls inside the frame (it trapped the page's own scroll); when cut, the frame keeps the summit of the
+       pile in view, whatever the time on the scrubber. */
+    const CUT = laid.length > 100, CUT_U = 13;
+    let FULL = false;
+    function summit() { let t = 0; laid.forEach((p) => { if (shownNow(p)) p.model.circ.forEach(([lx, ly, r]) => { t = Math.max(t, world(p, lx, ly)[1] + r / 0.9); }); }); return t; }
+    function anchor() {
+        if (!CUT || FULL) { scroller.scrollTop = 0; return; }
+        const max = scroller.scrollHeight - scroller.clientHeight;
+        scroller.scrollTop = clamp(Math.round(yOf(summit() + 0.9) * U), 0, Math.max(0, max));
+    }
+    // the part of the frame the overlays (rain, embers) cover: all of it, or only what is on screen of a pile seen in full
+    function overlayBox() {
+        const h = scroller.clientHeight;
+        if (h <= window.innerHeight) return { top: 0, h };
+        const r = scroller.getBoundingClientRect(), vh = window.innerHeight;
+        return { top: clamp(Math.round(-r.top), 0, h - vh), h: vh };
+    }
     function layout() {
         const w = wall.clientWidth; if (!w) return;
-        const fromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
         U = w / WIDTH; DPR = Math.min(2, window.devicePixelRatio || 1);
+        scroller.style.height = CUT && !FULL ? Math.round(Math.min(CUT_U * U, window.innerHeight * 0.6)) + 'px' : '';   // (never taller than most of the screen: the slider and the chronicle stay in view)
+        scroller.parentNode.classList.toggle('is-cut', CUT && !FULL);
         const H = Math.round(HEIGHT * U);
         wall.style.height = H + 'px';
         if (io) io.disconnect();
@@ -331,11 +352,15 @@
         });
         io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
             const t = TILES.find((x) => x.c === e.target); if (e.isIntersecting && t && !t.drawn) drawTile(t);
-        }), { root: scroller, rootMargin: '400px 0px' }) : null;
+        }), { rootMargin: '400px 0px' }) : null;   // (the viewport: what the frame clips is not drawn)
         TILES.forEach((t) => io ? io.observe(t.c) : drawTile(t));
-        scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - fromBottom;
+        anchor();
     }
-    function redraw() { TILES.forEach((t) => { t.drawn = false; }); TILES.forEach((t) => { const r = t.c.getBoundingClientRect(), v = scroller.getBoundingClientRect(); if (r.bottom > v.top - 400 && r.top < v.bottom + 400) drawTile(t); }); }
+    function redraw() {
+        anchor();
+        const v = scroller.getBoundingClientRect(), top = Math.max(v.top, 0) - 400, bot = Math.min(v.bottom, window.innerHeight) + 400;
+        TILES.forEach((t) => { t.drawn = false; const r = t.c.getBoundingClientRect(); if (r.bottom > top && r.top < bot) drawTile(t); });
+    }
 
     function labels() {
         pieces.forEach((p) => {
@@ -512,7 +537,9 @@
         function setup() {
             D = small() ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
             CS = small() ? 12 : 15;
-            W = scroller.clientWidth; H = scroller.clientHeight; if (!W || !H) return false;
+            const B = overlayBox();
+            W = scroller.clientWidth; H = B.h; if (!W || !H) return false;
+            cv.style.top = B.top + 'px';
             cv.width = Math.round(W * D); cv.height = Math.round(H * D);
             cv.style.width = W + 'px'; cv.style.height = H + 'px';
             // the atlas: every glyph in three lights (the head, the trail, a dim one), drawn once
@@ -576,7 +603,8 @@
         document.addEventListener('visibilitychange', update);
         dialog.addEventListener('close', update);
         new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
-        if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - W) > 1 || Math.abs(scroller.clientHeight - H) > 1) { W = 0; if (run) setup(); } }).observe(scroller);
+        if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - W) > 1 || Math.abs(overlayBox().h - H) > 1) { W = 0; if (run) setup(); } }).observe(scroller);
+        window.addEventListener('scroll', () => { cv.style.top = overlayBox().top + 'px'; }, { passive: true });
         setup(); update();
     })();
 
@@ -636,6 +664,16 @@
     });
     playB.setAttribute('aria-label', W.play);
     window.__ossuaryTime = showWhen;
+    // past 100 pieces: see it all, or cut it back
+    if (CUT) {
+        const box = document.getElementById('cut'), btn = document.getElementById('cut-btn');
+        const say = () => { btn.textContent = FULL ? W.cutBack : W.seeAll(laid.filter((p) => !p.unborn).length); btn.setAttribute('aria-expanded', FULL ? 'true' : 'false'); };
+        box.hidden = false; say();
+        btn.addEventListener('click', () => {
+            FULL = !FULL; layout(); say();
+            if (!FULL) scroller.parentNode.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        });
+    }
     if (laid.length) { document.getElementById('time').hidden = false; showWhen(); }
 
     // the chronicle: what changes next, and what changed lately, at the block on view
@@ -672,7 +710,9 @@
         let Wd = 0, Hd = 0, D = 1;
         function setup() {
             D = small() ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
-            Wd = scroller.clientWidth; Hd = scroller.clientHeight; if (!Wd || !Hd) return false;
+            const B = overlayBox();
+            Wd = scroller.clientWidth; Hd = B.h; if (!Wd || !Hd) return false;
+            cv.style.top = B.top + 'px';
             cv.width = Math.round(Wd * D); cv.height = Math.round(Hd * D);
             cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
             return true;
@@ -701,7 +741,9 @@
             const falling = FALLS.some((f) => !f.done);
             if (!falling && now - lastDraw < 48) return;
             const dt = Math.min(0.12, (now - (lastDraw || now)) / 1000); lastDraw = now;
-            const st = scroller.scrollTop, Uc = U * D;
+            const B = overlayBox(); if (Math.abs(B.h - Hd) > 1) setup();
+            cv.style.top = B.top + 'px';
+            const st = scroller.scrollTop + B.top, Uc = U * D;
             ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
             ctx.globalCompositeOperation = 'lighter';
             // embers, in the sockets of the bone
@@ -755,7 +797,8 @@
         if ('IntersectionObserver' in window) new IntersectionObserver((es) => { inView = es[0].isIntersecting; update(); }).observe(scroller);
         document.addEventListener('visibilitychange', update);
         new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
-        if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - Wd) > 1 || Math.abs(scroller.clientHeight - Hd) > 1) { Wd = 0; if (run) setup(); } }).observe(scroller);
+        if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - Wd) > 1 || Math.abs(overlayBox().h - Hd) > 1) { Wd = 0; if (run) setup(); } }).observe(scroller);
+        window.addEventListener('scroll', () => { cv.style.top = overlayBox().top + 'px'; }, { passive: true });
         setup(); update();
         // the new ones fall once their pictures are ready
         const fresh = laid.filter((p) => HIDDEN.has(p.index));
