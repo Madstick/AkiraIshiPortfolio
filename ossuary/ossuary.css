@@ -61,6 +61,8 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
 .wall-scroll:focus-visible { outline: 1px solid var(--phos); }
 .wall { position: relative; width: 100%; }
 .wall .tile { position: absolute; left: 0; width: 100%; display: block; }
+/* the rain, over the part of the wall in view; it lets every click through (no blend mode: it broke the scrolling wall, and costs phones) */
+.rain { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; opacity: .72; }
 .skull {
   position: absolute; z-index: 1; border: 0; padding: 0; margin: 0; background: transparent; color: inherit;
   border-radius: 46% 46% 40% 40%; cursor: zoom-in; -webkit-tap-highlight-color: transparent;

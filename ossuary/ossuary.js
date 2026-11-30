@@ -462,4 +462,89 @@
     }
     refreshTip();
     setInterval(refreshTip, 10 * 60 * 1000);
+
+    /* ---------- the rain: code falling over the crypt, as in the work ----------
+       Made to cost nothing: one small canvas over the part of the wall in view (never the whole wall), at 1x on phones;
+       the glyphs drawn once into an atlas, so a frame copies at most one glyph a column; the trails fade by themselves
+       (each frame takes a little alpha off everything with one fill). About 20 frames a second; it stops when the wall
+       is out of view, the tab is hidden or a close-up is open, and is not there at all for reduced motion. */
+    (function rain() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const frame = scroller.parentNode, cv = document.createElement('canvas');
+        cv.className = 'rain'; cv.setAttribute('aria-hidden', 'true');
+        frame.appendChild(cv);
+        const ctx = cv.getContext('2d');
+        const small = () => Math.min(window.innerWidth, window.innerHeight) < 600;
+        let W = 0, H = 0, D = 1, CS = 14, cols = [], atlas = null, A = 0;
+        const R = RAMPS.green, rgb = (v) => 'rgb(' + R[Math.round(clamp(v, 0, 1) * 255)] + ')';
+        function setup() {
+            D = small() ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
+            CS = small() ? 12 : 15;
+            W = scroller.clientWidth; H = scroller.clientHeight; if (!W || !H) return false;
+            cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+            cv.style.width = W + 'px'; cv.style.height = H + 'px';
+            // the atlas: every glyph in three lights (the head, the trail, a dim one), drawn once
+            A = Math.round(CS * D);
+            atlas = document.createElement('canvas'); atlas.width = A * NK; atlas.height = A * 3;
+            const x = atlas.getContext('2d');
+            x.textAlign = 'center'; x.textBaseline = 'middle';
+            x.font = Math.round(A * 0.86) + 'px "MS Gothic","Osaka-Mono","Noto Sans Mono CJK JP","Noto Sans JP","IBM Plex Mono",monospace';
+            [0.97, 0.66, 0.42].forEach((v, row) => {
+                x.fillStyle = rgb(v);
+                if (row === 0) { x.shadowColor = rgb(0.8); x.shadowBlur = A * 0.4; } else x.shadowBlur = 0;
+                for (let g = 0; g < NK; g++) { x.save(); x.translate(g * A + A / 2, row * A + A / 2); if (g < NKANA) x.scale(-1, 1); x.fillText(GLYPHS[g], 0, 0); x.restore(); }
+            });
+            const n = Math.ceil(W / CS), rows = Math.ceil(H / CS);
+            cols = [];
+            for (let c = 0; c < n; c++) cols.push(drop(rows, true));
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            return true;
+        }
+        function drop(rows, init) {   // a drop: where its head is (in cells), how fast it falls (cells a second), when it last moved
+            const fast = Math.random() < 0.1;
+            return { y: init ? Math.random() * rows * 1.4 - rows * 0.4 : -Math.random() * rows * 0.6, v: fast ? 22 + Math.random() * 14 : 5 + Math.random() * 11, last: -1, prev: -1 };
+        }
+        let run = false, raf = 0, t0 = 0, lastDraw = 0;
+        function tick(now) {
+            raf = requestAnimationFrame(tick);
+            if (now - lastDraw < 48) return;   // ~20 frames a second is plenty for rain
+            const dt = Math.min(0.12, (now - (lastDraw || now)) / 1000); lastDraw = now;
+            const rows = Math.ceil(H / CS);
+            // everything a little fainter: the trails fade by themselves
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0,0,0,' + (0.06 + 0.3 * dt).toFixed(3) + ')';
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.globalCompositeOperation = 'source-over';
+            for (let c = 0; c < cols.length; c++) {
+                const d = cols[c];
+                d.y += d.v * dt;
+                const cell = Math.floor(d.y);
+                if (cell === d.last) continue;
+                const x = c * CS * D, a = A;
+                // the cell it leaves keeps a trail glyph; the new one gets the bright head
+                if (d.last >= 0 && d.last < rows) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * a, (d.v > 20 ? 2 : 1) * a, a, a, x, d.last * CS * D, a, a);
+                if (cell >= 0 && cell < rows) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * a, 0, a, a, x, cell * CS * D, a, a);
+                d.last = cell;
+                if (cell - 2 > rows) cols[c] = drop(rows, false);
+            }
+            // now and then a glyph in a trail changes, as in the work
+            if (Math.random() < 0.5) {
+                const c = Math.floor(Math.random() * cols.length), r = Math.floor(Math.random() * rows), d = cols[c];
+                if (d && r < d.last && d.last - r < 8) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * A, 1 * A, A, A, c * CS * D, r * CS * D, A, A);
+            }
+        }
+        let inView = true;
+        const want = () => inView && !document.hidden && !dialog.open;
+        function update() {
+            if (want() && !run) { if (!W && !setup()) return; run = true; lastDraw = 0; raf = requestAnimationFrame(tick); }
+            else if (!want() && run) { run = false; cancelAnimationFrame(raf); }
+        }
+        if ('IntersectionObserver' in window) new IntersectionObserver((es) => { inView = es[0].isIntersecting; update(); }).observe(scroller);
+        document.addEventListener('visibilitychange', update);
+        dialog.addEventListener('close', update);
+        new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+        if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(scroller.clientWidth - W) > 1 || Math.abs(scroller.clientHeight - H) > 1) { W = 0; if (run) setup(); } }).observe(scroller);
+        setup(); update();
+    })();
+
 })();
