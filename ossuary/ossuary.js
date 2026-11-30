@@ -170,52 +170,23 @@
         return bonesP;
     }
 
-    /* ---------- the pile: each one laid down in turn, resting on what is already there ----------
-       Units: u = the width of one place (the wall is WIDTH u wide). Each piece is drawn in a frame FW x FH u, and stacks
-       by its skull's outline (per column of the frame: its highest and lowest pixel, from the build). In mint order, each
-       is lowered at every position across the wall until it touches the floor or the pieces below; it goes where it rests
-       lowest, a little drawn to the middle, so the pile rises as a heap and spreads to the walls on either side, every
-       skull touching those it lies on and beside. The outline is the bone's, which never changes, so nothing moves
-       once laid: a new piece only ever goes on top. */
-    const WIDTH = COLS + 0.5, FW = 1.3, FH = FW * BH / BW, CPU = BW / FW;   // CPU: outline columns per u
-    const NCELL = Math.round(WIDTH * CPU), FLOOR = 0.8, TOPM = 0.9, PULL = 0.42;
-    function profile(p) {
-        let hi = new Uint8Array(BW), lo = new Uint8Array(BW);
-        if (p.model && p.model.prof) { const b = atob(p.model.prof); for (let i = 0; i < BW; i++) { hi[i] = b.charCodeAt(i); lo[i] = b.charCodeAt(BW + i); } }
-        else for (let i = 0; i < BW; i++) { const d = (i - 47.5) / 34; if (Math.abs(d) < 1) { const q = Math.sqrt(1 - d * d); hi[i] = Math.round(58 - 46 * q); lo[i] = Math.round(58 + 40 * q); } else hi[i] = lo[i] = 255; }
-        // in u, up from the bottom of the frame: lb, its lowest point; tb, its highest
-        const lb = new Float32Array(BW), tb = new Float32Array(BW); let c0 = BW, c1 = -1, top = 0, bot = FH;
-        for (let i = 0; i < BW; i++) {
-            if (hi[i] === 255) { lb[i] = NaN; continue; }
-            lb[i] = (BH - 1 - lo[i]) / BH * FH; tb[i] = (BH - hi[i]) / BH * FH;
-            if (i < c0) c0 = i; if (i > c1) c1 = i; if (tb[i] > top) top = tb[i]; if (lb[i] < bot) bot = lb[i];
-        }
-        return { lb, tb, c0, c1, top, bot };
-    }
-    function stack() {
-        const sky = new Float32Array(NCELL), mid = NCELL / 2;
-        let H = 0;
-        pieces.forEach((p) => {
-            const P = profile(p), R = makeRng('ossuary-pile~' + p.index), jit = (R() - 0.5) * 0.6;
-            let best = null;
-            for (let x0 = -P.c0; x0 + P.c1 < NCELL; x0++) {
-                let B = -1e9;
-                for (let i = P.c0; i <= P.c1; i++) { const l = P.lb[i]; if (l === l) { const v = sky[x0 + i] - l; if (v > B) B = v; } }
-                const cost = B + PULL * Math.abs(x0 + BW / 2 - mid + jit * CPU) / CPU;
-                if (!best || cost < best.cost - 1e-6) best = { cost, x0, B };
-            }
-            for (let i = P.c0; i <= P.c1; i++) { if (P.lb[i] === P.lb[i]) sky[best.x0 + i] = Math.max(sky[best.x0 + i], best.B + P.tb[i]); }
-            p.pos = { x: (best.x0 + BW / 2) / CPU, b: best.B, P };   // x: the frame's middle, b: its bottom, in u above the floor
-            H = Math.max(H, best.B + P.top);
-        });
-        return { sky, H };
-    }
-    const PILE = stack();
+    /* ---------- the pile ----------
+       Where each piece lies was worked out by the build (_build/ossuary_pile.mjs): each skull a few circles inside its
+       outline, let fall in mint order near the middle of the crypt, knocking, rolling down the slope and leaning on what
+       it rests on until it lies still, then frozen there. So the pile is a mound that slumps out to the walls, and nothing
+       moves once laid. Units: u (the wall is WIDTH u wide); pos = the frame's middle (x, y up from the floor) and its
+       angle (counter-clockwise); circ = the circles, in u about the frame's middle. */
+    const WIDTH = COLS + 0.5, FW = 1.3, FH = FW * BH / BW, FLOOR = 0.8, TOPM = 0.9;
+    const laid = pieces.filter((p) => p.model && p.model.pos && p.model.circ);
+    const world = (p, lx, ly) => { const [x, y, a] = p.model.pos, c = Math.cos(a), s = Math.sin(a); return [x + lx * c - ly * s, y + lx * s + ly * c]; };
+    const PILE = { H: 0 };
+    laid.forEach((p) => p.model.circ.forEach(([lx, ly, r]) => { PILE.H = Math.max(PILE.H, world(p, lx, ly)[1] + r / 0.9); }));
     // the wall of bones only rises a little above the pile, and grows with it
     const WALLH = Math.max(1.6, PILE.H + 0.7);
     const HEIGHT = FLOOR + WALLH + TOPM;
     const yOf = (h) => HEIGHT - FLOOR - h;   // canvas y (u) of a height above the floor
-    pieces.forEach((p) => { p.cx = p.pos.x; p.cy = yOf(p.pos.b + FH / 2); });
+    const BYHEIGHT = laid.slice().sort((a, b) => b.model.pos[1] - a.model.pos[1]);
+    laid.forEach((p) => { p.cx = p.model.pos[0]; p.cy = yOf(p.model.pos[1]); p.ang = -p.model.pos[2]; });   // canvas: y down, so the angle turns the other way
     function makRng(s) { return makeRng('ossuary-wall~' + s); }
     // bone ends packed close, row on row from the floor up (so the bottom of the wall stays the same as it grows), to a ragged top
     const ENDS = [], SIDES = [], FLOORB = [];
@@ -252,7 +223,7 @@
     function drawTile(t) {
         const ctx = t.c.getContext('2d'), y0 = t.y0 / U, y1 = (t.y0 + t.h) / U, m = 1.2;
         const near = (y) => y > y0 - m && y < y1 + m;
-        Promise.all([boneSheets(), ...pieces.filter((p) => p.model && near(p.cy)).map((p) => pictureOf(p).then((pic) => [p, pic]))]).then(([S, ...pics]) => {
+        Promise.all([boneSheets(), ...laid.filter((p) => near(p.cy)).map((p) => pictureOf(p).then((pic) => [p, pic]))]).then(([S, ...pics]) => {
             const pic = new Map(pics.map(([p, pc]) => [p.index, pc]));
             ctx.setTransform(DPR, 0, 0, DPR, 0, -t.y0 * DPR);
             ctx.clearRect(0, t.y0, t.w, t.h);
@@ -267,17 +238,19 @@
             g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = g; ctx.fillRect(0, yt - 2, t.w, 1.4 * U + 2);
             // a shadow behind each piece, then the pieces: the later (higher) ones first, so each rests behind those it lies on
-            for (const p of pieces) {
+            const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+            hg.addColorStop(0, 'rgba(0,0,0,.9)'); hg.addColorStop(0.7, 'rgba(0,0,0,.6)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+            for (const p of laid) {
                 if (!near(p.cy)) continue;
-                const P = p.pos.P, cx = p.cx * U, cy = yOf(p.pos.b + (P.bot + P.top) / 2) * U, rx = (P.c1 - P.c0) / CPU / 2 * U * 1.05, ry = (P.top - P.bot) / 2 * U * 1.02;
-                const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-                hg.addColorStop(0, 'rgba(0,0,0,.9)'); hg.addColorStop(0.75, 'rgba(0,0,0,.6)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.save(); ctx.translate(cx + ((P.c0 + P.c1) / 2 - BW / 2) / CPU * U, cy + 0.04 * U); ctx.scale(rx, ry); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.283); ctx.fill(); ctx.restore();
+                for (const [lx, ly, r] of p.model.circ) {   // the shadow of each of its circles
+                    const [x, y] = world(p, lx, ly), R = r / 0.9 * 1.12 * U;
+                    ctx.save(); ctx.translate(x * U, yOf(y) * U + 0.04 * U); ctx.scale(R, R); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.283); ctx.fill(); ctx.restore();
+                }
             }
-            for (let k = pieces.length - 1; k >= 0; k--) {
-                const p = pieces[k], pc = pic.get(k); if (!pc) continue;
+            for (const p of BYHEIGHT) {   // the higher ones first, so whatever lies lower is in front of what rests on it
+                const pc = pic.get(p.index); if (!pc) continue;
                 const w = FW * U, h = FH * U;
-                ctx.drawImage(pc.canvas, p.cx * U - w / 2, p.cy * U - h / 2, w, h);
+                ctx.save(); ctx.translate(p.cx * U, p.cy * U); ctx.rotate(p.ang); ctx.drawImage(pc.canvas, -w / 2, -h / 2, w, h); ctx.restore();
             }
             for (const b of FLOORB) if (near(b.y)) (b.end ? end : side)(b);
             t.drawn = true;
@@ -300,12 +273,14 @@
             wall.insertBefore(c, wall.firstChild);
             TILES.push({ c, y0, h, w, drawn: false });
         }
-        // a button over each skull, its own outline's box (the bones do nothing)
-        pieces.forEach((p) => {
-            const P = p.pos.P, b = p.el || (p.el = document.createElement('button'));
-            const left = p.cx - FW / 2 + P.c0 / CPU, top = yOf(p.pos.b + P.top);
+        // a button over each skull, the box of its circles, turned as it lies (the bones do nothing)
+        laid.forEach((p) => {
+            const b = p.el || (p.el = document.createElement('button'));
+            let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+            for (const [lx, ly, r0] of p.model.circ) { const r = r0 / 0.9; x0 = Math.min(x0, lx - r); x1 = Math.max(x1, lx + r); y0 = Math.min(y0, ly - r); y1 = Math.max(y1, ly + r); }
             b.type = 'button'; b.className = 'skull'; b.dataset.i = p.index;
-            b.style.cssText = 'left:' + (left * U) + 'px;top:' + (top * U) + 'px;width:' + ((P.c1 - P.c0 + 1) / CPU * U) + 'px;height:' + ((P.top - P.bot) * U) + 'px';
+            b.style.cssText = 'left:' + ((p.cx + x0) * U) + 'px;top:' + ((p.cy - y1) * U) + 'px;width:' + ((x1 - x0) * U) + 'px;height:' + ((y1 - y0) * U) + 'px;' +
+                'transform-origin:' + (-x0 * U) + 'px ' + (y1 * U) + 'px;transform:rotate(' + p.ang + 'rad)';
             if (!b.parentNode) wall.appendChild(b);
         });
         io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
