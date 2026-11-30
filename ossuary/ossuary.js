@@ -86,9 +86,12 @@
     const HIDDEN = new Set();
     const liveQ = () => Math.floor(TIP / STEP) * STEP;
     const tipQ = () => VIEW != null ? VIEW : liveQ();
+    // the exact block on view: whether a piece is there yet goes by this (a piece minted a moment ago is there at once);
+    // only how far each has decayed goes by the rounded block, three times a day
+    const tipExact = () => VIEW != null ? VIEW : TIP;
     function stageAll() {
-        const q = tipQ();
-        pieces.forEach((p) => { p.unborn = !!p.height && q < p.height; p.age = p.height ? Math.max(0, q - p.height) : 0; p.stage = stageAt(p.fate, p.age); });
+        const q = tipQ(), b = tipExact();
+        pieces.forEach((p) => { p.unborn = !!p.height && b < p.height; p.age = p.height ? Math.max(0, q - p.height) : 0; p.stage = stageAt(p.fate, p.age); });
     }
     const shownNow = (p) => !p.unborn && !HIDDEN.has(p.index);
 
@@ -670,7 +673,7 @@
     const esc = (t) => String(t).replace(/[<>&]/g, '');
     function chronicle() {
         if (!TIP || !EVENTS.length) return;
-        const T = tipQ(), next = EVENTS.find((ev) => ev.b > T);
+        const T = tipExact(), next = EVENTS.find((ev) => ev.b > T);
         document.getElementById('next').innerHTML = next
             ? '<b>#' + next.p.n + '</b> ' + esc(W.next[next.e]) + ' <span>' + esc(W.inn(dur(next.b - T))) + '</span>'
             : esc(W.still);
