@@ -934,7 +934,7 @@
        Audio API so it loops without a gap; an <audio> element if that is not there. */
     (function sound() {
         const btn = document.getElementById('sound-toggle'); if (!btn) return;
-        const SRC = '/ossuary/crypt.m4a', LOOP = 52.0, VOL = 0.55;
+        const SRC = '/ossuary/crypt.m4a', LOOP = 52.0, VOL = 0.3;   // 30% of the file's own level
         let off = false;   // turned off by the visitor
         try { off = localStorage.getItem('akira-ossuary-sound') === 'off'; } catch (e) { /* no storage */ }
         let on = false, ctx = null, gain = null, node = null, buf = null, loading = null, el = null;
