@@ -501,8 +501,8 @@
             return true;
         }
         function drop(rows, init) {   // a drop: where its head is (in cells), how fast it falls (cells a second), when it last moved
-            const fast = Math.random() < 0.1;
-            return { y: init ? Math.random() * rows * 1.4 - rows * 0.4 : -Math.random() * rows * 0.6, v: fast ? 22 + Math.random() * 14 : 5 + Math.random() * 11, last: -1, prev: -1 };
+            const fast = Math.random() < 0.08;   // on: a quarter of the time a column passes its turn, so there is less of it
+            return { y: init ? Math.random() * rows * 1.4 - rows * 0.4 : -Math.random() * rows * 0.6, v: fast ? 14 + Math.random() * 9 : 3 + Math.random() * 6.5, last: -1, prev: -1, on: Math.random() < 0.75 };
         }
         let run = false, raf = 0, t0 = 0, lastDraw = 0;
         function tick(now) {
@@ -512,7 +512,7 @@
             const rows = Math.ceil(H / CS);
             // everything a little fainter: the trails fade by themselves
             ctx.globalCompositeOperation = 'destination-out';
-            ctx.fillStyle = 'rgba(0,0,0,' + (0.06 + 0.3 * dt).toFixed(3) + ')';
+            ctx.fillStyle = 'rgba(0,0,0,' + (0.045 + 0.25 * dt).toFixed(3) + ')';   // (slower drops: the trails fade a little slower too, to keep their length)
             ctx.fillRect(0, 0, cv.width, cv.height);
             ctx.globalCompositeOperation = 'source-over';
             for (let c = 0; c < cols.length; c++) {
@@ -520,9 +520,10 @@
                 d.y += d.v * dt;
                 const cell = Math.floor(d.y);
                 if (cell === d.last) continue;
+                if (!d.on) { d.last = cell; if (cell - 2 > rows) cols[c] = drop(rows, false); continue; }
                 const x = c * CS * D, a = A;
                 // the cell it leaves keeps a trail glyph; the new one gets the bright head
-                if (d.last >= 0 && d.last < rows) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * a, (d.v > 20 ? 2 : 1) * a, a, a, x, d.last * CS * D, a, a);
+                if (d.last >= 0 && d.last < rows) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * a, (d.v > 13 ? 2 : 1) * a, a, a, x, d.last * CS * D, a, a);
                 if (cell >= 0 && cell < rows) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * a, 0, a, a, x, cell * CS * D, a, a);
                 d.last = cell;
                 if (cell - 2 > rows) cols[c] = drop(rows, false);
@@ -530,7 +531,7 @@
             // now and then a glyph in a trail changes, as in the work
             if (Math.random() < 0.5) {
                 const c = Math.floor(Math.random() * cols.length), r = Math.floor(Math.random() * rows), d = cols[c];
-                if (d && r < d.last && d.last - r < 8) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * A, 1 * A, A, A, c * CS * D, r * CS * D, A, A);
+                if (d && d.on && r < d.last && d.last - r < 8) ctx.drawImage(atlas, Math.floor(Math.random() * NK) * A, 1 * A, A, A, c * CS * D, r * CS * D, A, A);
             }
         }
         let inView = true;
