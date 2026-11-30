@@ -388,12 +388,11 @@ WORKS = [
         tech=('Fully on-chain · Bitcoin Ordinals · 666 editions', 'Entièrement on-chain · Bitcoin Ordinals · 666 éditions'),
         status=('New', 'Nouveau'),
         desc=[(
-            'The Ossuary is a human face inscribed on Bitcoin that dies once. Every piece is someone different, drawn in falling '
-            'code, and from the moment it is minted its clock is the chain itself: block by block, it moves toward its end. It '
-            'starts as a living face that blinks, breathes, smiles, whispers and yawns. Then, driven by the Bitcoin block clock, '
-            'it loses its flesh facet by facet until only the skull remains, still watching. Between 45% and 80% of the skull '
-            'stays, forever, on-chain. It dies once, and nothing comes back. All times are counted in Bitcoin blocks, so no one, '
-            'including the artist, can tell exactly when the hour will come.',
+            'The Ossuary is a human face inscribed on Bitcoin that dies once. Every piece is different, and from the moment it '
+            'is collected its clock is ticking, bringing it closer to its passing. Block after block, it moves toward its hour. '
+            'It starts as a living face that blinks, breathes, smiles, whispers and yawns. Then, driven by the Bitcoin block '
+            'clock, it loses its flesh bit by bit until only the skull is left. Part of the skull stays, forever, on-chain. '
+            'It dies once, and nothing comes back.',
             "The Ossuary est un visage humain inscrit sur Bitcoin, qui meurt une seule fois. Chaque pièce est quelqu'un de "
             "différent, dessiné en code qui tombe, et dès son mint son horloge est la chaîne elle-même : bloc après bloc, il "
             "avance vers sa fin. Il commence comme un visage vivant qui cligne des yeux, respire, sourit, chuchote et bâille. "
@@ -401,7 +400,7 @@ WORKS = [
             "crâne, qui continue de regarder. Entre 45 % et 80 % du crâne reste, pour toujours, on-chain. Il meurt une fois, et "
             "rien ne revient. Tous les délais sont comptés en blocs Bitcoin : personne, pas même l'artiste, ne peut dire "
             "exactement quand viendra l'heure.")],
-        links=[('live', ('The ossuary: every piece minted, as it is now', "L'ossuaire : chaque pièce frappée, telle qu'elle est"),
+        links=[('live', ('The ossuary: every piece collected, as it is now', "L'ossuaire : chaque pièce frappée, telle qu'elle est"),
                 'https://akiraishi.com/Ossuary'),
                ('marketplace', ('Marketplace', 'Marketplace'), 'https://ord-dropz.xyz/marketplace/listing_1793486870975'),
                ('inscription', ('Parent inscription', 'Inscription parente'),

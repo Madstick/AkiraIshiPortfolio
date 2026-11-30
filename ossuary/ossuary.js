@@ -60,7 +60,7 @@
     const lang = 'en';   // the site is in English only
     const W = {
             taken: (n) => n + ' of ' + SLOTS + ' places taken', block: (h, est) => 'Bitcoin block ' + h.toLocaleString('en') + (est ? ' (estimated)' : ''),
-            day: (d) => d < 1 ? 'Minted today' : 'Day ' + d + ' since its mint', minted: 'Minted in block', number: 'Inscription',
+            day: (d) => d < 1 ? 'Collected today' : 'Day ' + d + ' since it was collected', minted: 'Collected in block', number: 'Inscription',
             link: 'See the inscription on ordinals.com', close: 'Close', prev: 'Previous', next: 'Next', holder: 'Held by', unknown: 'Unknown',
             missing: 'Not laid in the wall yet', place: (i) => 'Place ' + i, look: (n, s) => 'The Ossuary #' + n + ', ' + s + ': look closer',
             viewing: ' (in time)', now: 'Now', back: 'Back to now', play: 'Play the pile through time', pause: 'Pause',
@@ -68,7 +68,7 @@
             past: ['was laid in the pile', 'turned: something has stopped', 'began to lose its face', 'is bone now', 'began to lose its bone', 'reached what is left'],
             next: ['is laid in the pile', 'turns', 'begins to lose its face', 'becomes bone', 'begins to lose its bone', 'reaches what is left'],
             seeAll: (n) => 'See the whole ossuary ↓ (' + n + ' pieces)', cutBack: 'Cut it back ↑',
-            still: 'Nothing left to change. What is left stays.', range: 'Time: drag back to the first mint, or into the future',
+            still: 'Nothing left to change. What is left stays.', range: 'Time: drag back to the first one collected, or into the future',
     };
 
     /* ---------- the pieces ---------- */
@@ -949,7 +949,9 @@
         async function play() {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) { element(); return; }
-            if (!ctx) { ctx = new AC(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); }
+            // 'playback': larger audio buffers. The default is tuned for games and calls (tiny buffers), and with the fog, the
+            // rain and the wall drawing at the same time it could run dry for an instant: crackles. A drone does not need the speed.
+            if (!ctx) { try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); } gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); }
             if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* later */ } }
             if (!buf) {
                 try {
@@ -981,7 +983,7 @@
         }
         btn.addEventListener('click', (e) => { e.stopPropagation(); set(!on, true); });
         // the first click anywhere on the page turns it on (unless the visitor turned it off)
-        document.addEventListener('click', () => { if (!on && !off) set(true, false); }, true);
+        document.addEventListener('click', (e) => { if (btn.contains(e.target)) return; if (!on && !off) set(true, false); }, true);   // (the button handles its own clicks)
         // only while the page is in front
         document.addEventListener('visibilitychange', () => { if (document.hidden) hush(true); else if (on) { if (el && !ctx) element(); else play(); } });
         window.addEventListener('pagehide', () => hush(true));

@@ -140,6 +140,12 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
   .skull::before { display: none; }
 }
 
+/* ---------- about the work, at the bottom ---------- */
+.about-work { max-width: 720px; margin: 0 auto; padding: clamp(40px, 8vw, 90px) clamp(16px, 4vw, 40px) clamp(50px, 9vw, 110px); border-top: 1px solid var(--edge); }
+.about-work h2 { font: 300 clamp(30px, 4.6vw, 44px)/1.1 'IBM Plex Sans', sans-serif; letter-spacing: -.01em; margin: 10px 0 26px; color: var(--bone); }
+.about-work p:not(.kicker) { color: #aab3aa; font-size: clamp(15px, 1.5vw, 17px); line-height: 1.75; margin-top: 18px; }
+.about-work h2 + p { color: var(--bone); }
+
 /* ---------- looking closer ---------- */
 .look {
   border: 1px solid var(--edge);
