@@ -930,18 +930,30 @@
        Browsers only let sound start from a click: it comes on with the button, or with the first click anywhere on the
        page. Turned off with the button, it stays off (clicks no longer bring it back), also on the next visit. It fades
        out and pauses the moment the page is no longer in front (another tab, another app, the page left), and comes
-       back when it is. The file is one 52 s loop (ossuary/crypt.m4a, its end blended into its start), played by the Web
-       Audio API so it loops without a gap; an <audio> element if that is not there. */
+       back when it is.
+       The file (ossuary/crypt.mp3) is the original track's own MP3 frames from 1.85 s to 56.2 s, cut without re-encoding
+       anything. The loop is made here, once, when it loads: 2 s to 56 s, its last two seconds blended into its first
+       (equal power), 52 s that the Web Audio API then loops without a gap. An <audio> element if Web Audio is not there. */
     (function sound() {
         const btn = document.getElementById('sound-toggle'); if (!btn) return;
-        const SRC = '/ossuary/crypt.m4a', LOOP = 52.0, VOL = 0.3;   // 30% of the file's own level
+        const SRC = '/ossuary/crypt.mp3', FROM = 1.848, A = 2, B = 56, XF = 2, VOL = 0.3;   // 30% of the file's own level
         let off = false;   // turned off by the visitor
         try { off = localStorage.getItem('akira-ossuary-sound') === 'off'; } catch (e) { /* no storage */ }
         let on = false, ctx = null, gain = null, node = null, buf = null, loading = null, el = null;
         const say = () => { btn.textContent = on ? 'Sound: on' : 'Sound: off'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
         btn.hidden = false; say();
-        // the encoder adds a little silence at the very start of the file: the loop begins after it
-        const lead = (b) => { const d = b.getChannelData(0), n = Math.min(d.length, Math.round(b.sampleRate * 0.3)); for (let i = 0; i < n; i++) if (Math.abs(d[i]) > 1e-4) return i / b.sampleRate; return 0; };
+        // the loop, from the decoded cut: A..B of the track, the last XF seconds blended into the first
+        function loopOf(dec) {
+            const sr = dec.sampleRate, s0 = Math.round((A - FROM) * sr), X = Math.round(XF * sr);
+            const L = Math.min(Math.round((B - A) * sr), dec.length - s0), N = L - X;
+            const out = ctx.createBuffer(dec.numberOfChannels, N, sr);
+            for (let ch = 0; ch < dec.numberOfChannels; ch++) {
+                const inp = dec.getChannelData(ch), o = out.getChannelData(ch);
+                for (let i = 0; i < X; i++) { const t = i / X; o[i] = inp[s0 + i] * Math.sin(t * Math.PI / 2) + inp[s0 + N + i] * Math.cos(t * Math.PI / 2); }
+                o.set(inp.subarray(s0 + X, s0 + N), X);
+            }
+            return out;
+        }
         function element() {
             if (!el) { el = new Audio(SRC); el.loop = true; el.volume = VOL; }
             const p = el.play(); if (p && p.catch) p.catch(() => { /* not allowed yet */ });
@@ -955,16 +967,14 @@
             if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* later */ } }
             if (!buf) {
                 try {
-                    loading = loading || fetch(SRC).then((r) => r.arrayBuffer()).then((b) => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)));
+                    loading = loading || fetch(SRC).then((r) => r.arrayBuffer()).then((b) => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).then(loopOf);
                     buf = await loading;
                 } catch (e) { element(); return; }
             }
             if (!on) return;   // turned off again while it loaded
             if (!node) {
-                const s = lead(buf) + 0.05;   // the file holds the loop played on and on: any start past the silence loops seamlessly
-                node = ctx.createBufferSource(); node.buffer = buf; node.loop = true;
-                node.loopStart = s; node.loopEnd = Math.min(buf.duration, s + LOOP);
-                node.connect(gain); node.start(0, s);
+                node = ctx.createBufferSource(); node.buffer = buf; node.loop = true;   // the whole buffer is the loop
+                node.connect(gain); node.start();
             }
             gain.gain.cancelScheduledValues(ctx.currentTime);
             gain.gain.setTargetAtTime(VOL, ctx.currentTime, 0.7);   // it rises slowly
