@@ -80,6 +80,10 @@ img, video { display: block; max-width: 100%; }
 .cell .tag { position: absolute; left: 10px; top: 10px; background: #fff; color: var(--ink); border-color: #fff; }
 .cell.soon { display: flex; align-items: flex-end; padding: 12px; font: 12px 'IBM Plex Mono', monospace; color: #888; }
 .cell.dark { background: #000; }
+.cell.text-cell { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 18px; color: #fff; }
+.cell.text-cell .tc-name { font: 300 clamp(22px, 2.6vw, 34px)/1.05 'IBM Plex Sans', sans-serif; letter-spacing: -.01em; }
+.cell.text-cell .tc-line { font: 400 11px/1.4 'IBM Plex Mono', monospace; letter-spacing: .04em; text-transform: uppercase; color: #8a8a8a; }
+.cell.text-cell:hover .tc-name { text-decoration: underline; text-underline-offset: 6px; }
 .cell.cover img { object-fit: cover; }
 .cell.wide { grid-column: span 2; aspect-ratio: 2 / 1; }
 .cell.wide img { object-fit: cover; }

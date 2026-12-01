@@ -255,7 +255,7 @@ WORKS = [
         logic=None,
         tech=('Interactive generative code and music · Bitcoin Ordinals, 200 editions · Ethereum version in progress',
               'Code et musique génératifs interactifs · Bitcoin Ordinals, 200 éditions · version Ethereum en cours'),
-        status=('Upcoming', 'À venir'),
+        status=('In development', 'En développement'),
         desc=[(
             'Beaties is a pocket band that plays forever: nine characters, nine instruments, sealed on Bitcoin as one living '
             'system. Wind one up and it plays a song with no end, written on the spot from a block hash. Nothing is sampled and '
@@ -306,6 +306,21 @@ WORKS = [
         desc=[(
             'Language is in development. It belongs to Chapter II, The Expressions of Humanity. More soon.',
             "Language est en développement. L'œuvre fait partie du chapitre II, Les expressions de l'humanité. La suite bientôt.")],
+        links=[], inscription=None,
+        media=None, still=None, extras=[],
+        alt=('', ''),
+    ),
+    dict(
+        slug='dualithm', chapter='II', title='Dualithm', year=None,
+        facet=('The battle of good and bad within', 'Le combat du bien et du mal en nous'),
+        logic=None,
+        tech=('In development', 'En développement'),
+        status=('In development', 'En développement'),
+        desc=[(
+            'Dualithm is in development. It is about the duality of humans: the constant, never-ending battle between good '
+            'and bad inside each of us, fought again with every choice and every decision, without our ever thinking about '
+            'it or even realizing it. It belongs to Chapter II, The Expressions of Humanity.',
+            "Dualithm est en développement.")],
         links=[], inscription=None,
         media=None, still=None, extras=[],
         alt=('', ''),
@@ -600,7 +615,7 @@ PRESS = [
 # The chain each work lives on, shown after its name. (Base and Arbitrum are Ethereum layers.)
 CHAIN = {
     'knights-of-the-round-table': 'BTC', 'googly-rocks': 'ETH', 'four-seasons': 'BTC', 'technosignatures': 'BTC',
-    'beaties': 'BTC + ETH', 'connecting': 'BTC', 'navigating-the-trenches': 'BTC', 'genesis': None, 'the-ossuary': 'BTC',
+    'beaties': 'BTC + ETH', 'dualithm': None, 'connecting': 'BTC', 'navigating-the-trenches': 'BTC', 'genesis': None, 'the-ossuary': 'BTC',
     'jardin-algorithmique': 'ETH', 'comics-extracts': 'DOT', 'aodach': 'ETH', 'whats-the-point': 'XTZ',
     'tezos-curated-works': 'XTZ', 'songe-d-un-soir': 'ETH', 'art-on-solana': 'SOL',
 }
@@ -611,15 +626,15 @@ OTHER_NOTE = ('Not every work belongs to the map of humanity. These stand on the
 MORE_TO_COME = ('More to come', 'D’autres œuvres à venir')
 
 # Featured first, newest first. Change this list when something new is released.
-LATEST = ['the-ossuary', 'beaties', 'connecting', 'jardin-algorithmique', 'genesis']
+LATEST = ['the-ossuary', 'connecting', 'jardin-algorithmique', 'genesis', 'beaties', 'dualithm']
 # The ones with a picture, shown large on the Work page
-LATEST_TILES = ['the-ossuary', 'beaties', 'connecting', 'jardin-algorithmique']
+LATEST_TILES = ['the-ossuary', 'connecting', 'jardin-algorithmique', 'beaties']
 
 
 # Smaller projects around the works (formerly the Reliquary's side quests), listed in the About page
 SIDE = [
-    dict(title='The Ossuary, the wall',
-         line=('Every piece minted, laid to rest in mint order, as it is right now on the block clock',
+    dict(title='The Ossuary, the crypt',
+         line=('Every piece collected, piled up in a crypt of bones, as it is today on the Bitcoin block clock',
                "Chaque pièce frappée, déposée dans l'ordre de frappe, telle qu'elle est maintenant au rythme des blocs"),
          url='https://akiraishi.com/Ossuary'),
     dict(title='Connecting, real time',

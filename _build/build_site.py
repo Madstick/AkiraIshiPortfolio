@@ -284,10 +284,16 @@ def build_home():
         inner = media_tag(w, lazy=lazy)
         return '<a class="cell %s" href="%s" aria-label="%s">%s%s</a>' % (cls, work_url(w), esc(w['title']), inner, t)
 
+    def text_cell(slug, tag=None):
+        # a work with no picture yet: its name on the dark, in place of the artwork
+        w = BY_SLUG[slug]
+        t = '<span class="tag">%s</span>' % bi(tag) if tag else ''
+        return ('<a class="cell dark text-cell" href="%s" aria-label="%s"><span class="tc-name">%s</span>'
+                '<span class="tc-line">%s</span>%s</a>' % (work_url(w), esc(w['title']), esc(w['title']), bi(w['facet']), t))
+
     # Three columns of squares: every picture is now cropped to its artwork, so each one fills its square.
     sheet = ''.join([
         cell('the-ossuary', 'big', ('Latest', 'Dernière'), lazy=False),
-        cell('beaties', '', ('Upcoming', 'À venir')),
         '<a class="cell cover dark" href="/shop.html" aria-label="Still Life Code">'
         '<img src="/images/atelier/slc-hero.webp" width="900" height="1125" alt="Still Life Code: a still life with sunflowers and oranges" '
         'loading="lazy" decoding="async">'
@@ -295,6 +301,8 @@ def build_home():
         cell('jardin-algorithmique'), cell('four-seasons'), cell('technosignatures'),
         cell('connecting', 'dark'),
         cell('genesis', 'dark', ('In development', 'En développement')),
+        cell('beaties', '', ('In development', 'En développement')),
+        text_cell('dualithm', ('In development', 'En développement')),
         cell('navigating-the-trenches'),
         cell('knights-of-the-round-table', '', ('Prologue', 'Prologue')),
         cell('aodach'), cell('comics-extracts'),
@@ -502,7 +510,7 @@ def cv_line(year, name, sub=None, url=None):
 
 
 # newest first; the ones without a known date come last
-CV_ORDER = ['beaties', 'genesis', 'fear', 'language', 'the-ossuary', 'jardin-algorithmique', 'comics-extracts', 'connecting',
+CV_ORDER = ['beaties', 'genesis', 'fear', 'language', 'dualithm', 'the-ossuary', 'jardin-algorithmique', 'comics-extracts', 'connecting',
             'navigating-the-trenches', 'technosignatures', 'four-seasons', 'art-on-solana', 'googly-rocks',
             'knights-of-the-round-table', 'songe-d-un-soir', 'aodach', 'tezos-curated-works', 'whats-the-point']
 
