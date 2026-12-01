@@ -937,7 +937,8 @@
 
     /* ---------- the sound of the crypt: off until the visitor asks for it ----------
        Browsers only let sound start from a click: it comes on with the button, or with the first click anywhere on the
-       page. Turned off with the button, it stays off (clicks no longer bring it back), also on the next visit. It fades
+       page. Turned off with the button, it stays off while the page is open (clicks no longer bring it back); after a reload,
+       a click turns it on again. It fades
        out and pauses the moment the page is no longer in front (another tab, another app, the page left), and comes
        back when it is.
        The file (ossuary/crypt.mp3) is the original track's own MP3 frames from 1.85 s to 56.2 s, cut without re-encoding
@@ -946,8 +947,8 @@
     (function sound() {
         const btn = document.getElementById('sound-toggle'); if (!btn) return;
         const SRC = '/ossuary/crypt.mp3', FROM = 1.848, A = 2, B = 56, XF = 2, VOL = 0.3;   // 30% of the file's own level
-        let off = false;   // turned off by the visitor
-        try { off = localStorage.getItem('akira-ossuary-sound') === 'off'; } catch (e) { /* no storage */ }
+        let off = false;   // turned off by the visitor, for this page view only: after a reload, a click brings it back
+        try { localStorage.removeItem('akira-ossuary-sound'); } catch (e) { /* (an older version kept it across visits) */ }
         let on = false, ctx = null, gain = null, node = null, buf = null, loading = null, el = null;
         const say = () => { btn.textContent = on ? 'Sound: on' : 'Sound: off'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
         btn.hidden = false; say();
@@ -997,7 +998,7 @@
         }
         function set(v, byButton) {
             on = v; say();
-            if (byButton) { off = !v; try { if (off) localStorage.setItem('akira-ossuary-sound', 'off'); else localStorage.removeItem('akira-ossuary-sound'); } catch (e) { /* this visit only */ } }
+            if (byButton) off = !v;
             if (on && !document.hidden) play(); else hush(true);
         }
         btn.addEventListener('click', (e) => { e.stopPropagation(); set(!on, true); });
