@@ -495,10 +495,18 @@
             document.dispatchEvent(new CustomEvent('ossuary:calm'));
         });
     })();
-    // the pieces this browser has not seen yet fall onto the pile (all of them, on a first visit)
+    // what falls onto the pile as the page opens: on each new visit (a new session, or after 12 hours away) the last
+    // pieces fall in again, the most recent 30 at most; and any piece this browser has never seen always falls in.
+    // A reload within the same visit replays nothing.
     try {
         const seen = new Set(JSON.parse(localStorage.getItem('akira-ossuary-seen') || '[]'));
-        if (!REDUCED) laid.forEach((p) => { if (!seen.has(p.id)) HIDDEN.add(p.index); });
+        const last = +localStorage.getItem('akira-ossuary-fell') || 0, fresh = !sessionStorage.getItem('akira-ossuary-visit') || Date.now() - last > 12 * 3600e3;
+        if (!REDUCED) {
+            laid.forEach((p) => { if (!seen.has(p.id)) HIDDEN.add(p.index); });
+            if (fresh) laid.slice(-30).forEach((p) => HIDDEN.add(p.index));
+            if (HIDDEN.size) localStorage.setItem('akira-ossuary-fell', String(Date.now()));
+        }
+        sessionStorage.setItem('akira-ossuary-visit', '1');
         localStorage.setItem('akira-ossuary-seen', JSON.stringify(laid.map((p) => p.id)));
     } catch (e) { /* no storage: nothing falls */ }
     stageAll(); layout(); labels();
@@ -733,7 +741,8 @@
         const FALLS = [];
         function scheduleFalls(list) {
             const t0 = performance.now() + 500;
-            list.forEach((p, i) => FALLS.push({ p, t0: t0 + i * 320, a0: p.ang + (Math.random() - 0.5) * 0.9, done: false }));
+            const gap = Math.max(60, Math.min(320, 5200 / Math.max(1, list.length)));   // the whole fall-in stays under ~6 s
+            list.forEach((p, i) => FALLS.push({ p, t0: t0 + i * gap, a0: p.ang + (Math.random() - 0.5) * 0.9, done: false }));
         }
         const FALL = 820;   // ms to fall
         let run = false, raf = 0, lastDraw = 0;
