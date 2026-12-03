@@ -19,4 +19,5 @@ window.OSSUARY_MINTED = [
     { id: '554c23ec750896fb8e3b33df5947b141a2d875a441df6486c8d02f8a1155dd84i0', n: 10, height: 978105, number: 128102249, holder: 'CreatorBitcoin' },
     { id: 'f3a099350c3deb91720575b54030a632f9f26c1e6295c9cabde5f8a7fa1ec197i0', n: 11, height: 978221, number: 128105232, holder: null },
     { id: '723989005cd309ccd823842a55f7b6673ae4363d0b8ae71c6765e34f3b4ad4b7i0', n: 12, height: 978278, number: 128107024, holder: 'BudSnob' },
+    { id: '40ba93cff940bcf703d9ec9b3ff49edefc2d5ed09386890ca69a1382299324adi0', n: 13, holder: 'leAkira_Ishi' },
 ];

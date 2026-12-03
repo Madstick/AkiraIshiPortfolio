@@ -692,3 +692,15 @@ OVERVIEW = {
         alt='The crypt of The Ossuary: faces and skulls piled together on a floor of bones, glowing green in the dark',
         url='/Ossuary', cta='Enter the crypt'),
 }
+
+# ---------------------------------------------------------------- live pieces
+# The inscription that runs in place of the picture at the top of a work page (live.js), and whether it is heavy:
+# heavy works start by themselves only on a strong computer, and draw fewer pixels.
+LIVE = {
+    'four-seasons': ('4d1850e5f97e2463193ee96e242802479e432c763f8f60cf26fc2e66e8614086i0', True),
+    'technosignatures': ('b6f24d7a2cf57fd35c11e26bcaa92e545521224508cd5c11aa7c5497d6f00b8ai0', True),
+    'beaties': ('c08fc18bd7bf9d7045e1c9272739bee611efe9197fafbb2ac09171320899dfc5i0', False),
+    'connecting': ('5addbcf2beb3f10a0d0c263585d65041d770bd4c9ddd3a18bd6050479b8f73a9i0', False),
+    'navigating-the-trenches': ('ce22bc157da20ef73a2522e33c8939565211f265f33d2e764c8ff32f93bbfc28i0', False),
+    'the-ossuary': ('723989005cd309ccd823842a55f7b6673ae4363d0b8ae71c6765e34f3b4ad4b7i0', False),   # the newest piece
+}

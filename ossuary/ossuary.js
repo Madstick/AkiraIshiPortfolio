@@ -927,7 +927,7 @@
        (equal power), 52 s that the Web Audio API then loops without a gap. An <audio> element if Web Audio is not there. */
     (function sound() {
         const btn = document.getElementById('sound-toggle'); if (!btn) return;
-        const SRC = '/ossuary/crypt.mp3', FROM = 1.848, A = 2, B = 56, XF = 2, VOL = 0.3;   // 30% of the file's own level
+        const SRC = '/ossuary/crypt.mp3', FROM = 1.848, A = 2, B = 56, XF = 2, VOL = 0.15;   // 15% of the file's own level
         let off = false;   // turned off by the visitor, for this page view only: after a reload, a click brings it back
         try { localStorage.removeItem('akira-ossuary-sound'); } catch (e) { /* (an older version kept it across visits) */ }
         let on = false, ctx = null, gain = null, node = null, buf = null, loading = null, el = null;

@@ -436,8 +436,10 @@ def hero_frame(w):
     _, _, width, height = w['media']
     ratio = width / float(height)
     shown = 800 if ratio > 1.3 else (560 if ratio < 0.9 else 820)   # px: wide, tall, near-square
-    return '<div class="hero-frame%s" style="--w:%dpx;--r:%.4f">%s</div>' % (
-        ' dk' if is_dark(w) else '', shown, ratio, media_tag(w, lazy=False))
+    live = C.LIVE.get(w['slug'])
+    attrs = (' data-live="%s" data-heavy="%d" data-title="%s"' % (live[0], 1 if live[1] else 0, esc(w['title']))) if live else ''
+    return '<div class="hero-frame%s"%s style="--w:%dpx;--r:%.4f">%s</div>' % (
+        ' dk' if is_dark(w) or live else '', attrs, shown, ratio, media_tag(w, lazy=False))
 
 
 def build_piece(group, i, w):
@@ -509,7 +511,9 @@ def build_piece(group, i, w):
         {'@type': 'ListItem', 'position': 1, 'name': 'Akira Ishi', 'item': C.SITE + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': 'Work', 'item': C.SITE + '/work.html'},
         {'@type': 'ListItem', 'position': 3, 'name': w['title'], 'item': C.SITE + work_url(w)}]}
-    out = head(title_en, title_en, desc_meta, work_url(w), og, extra=jsonld(artwork) + jsonld(crumbs), keywords=kws,
+    live_extra = ('<link rel="preconnect" href="https://ordinals.com">\n<script src="/live.js" defer></script>\n'
+                  if w['slug'] in C.LIVE else '')
+    out = head(title_en, title_en, desc_meta, work_url(w), og, extra=live_extra + jsonld(artwork) + jsonld(crumbs), keywords=kws,
                og_alt='%s by Akira Ishi%s' % (w['title'], (': ' + w['facet'][0]) if w['facet'] else ''))
     out += '<body>\n' + header('work') + '''<main id="main">
 <div class="crumb"><a href="/work.html">%s</a> / <a href="/work.html#%s">%s</a></div>

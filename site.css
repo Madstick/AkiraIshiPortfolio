@@ -367,3 +367,27 @@ img, video { display: block; max-width: 100%; }
 .ov-pic:hover img { transform: scale(1.02); }
 @media (max-width: 860px) { .overview { grid-template-columns: 1fr; gap: 18px; } }
 @media (prefers-reduced-motion: reduce) { .ov-pic img { transition: none; } }
+
+/* ---------- the live piece at the top of a work page (live.js) ---------- */
+.hero-frame.has-live { position: relative; }
+.live-frame { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; opacity: 0; transition: opacity .6s ease; }
+.live-on .live-frame { opacity: 1; }
+.hero-frame.has-live > img, .hero-frame.has-live > video { transition: opacity .6s ease; }
+.live-on > img, .live-on > video { opacity: 0; }
+.shielded .live-frame { pointer-events: none; }
+.hero.has-live-ui { flex-direction: column; align-items: center; }
+.live-ui { width: min(100%, var(--live-w, 820px)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; min-height: 28px; }
+.live-go, .live-stop, .live-tag, .live-touch, .live-note {
+    font: 400 11px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase;
+    background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 7px 12px; line-height: 1;
+}
+.live-go, .live-stop, .live-touch { cursor: pointer; }
+.live-go:hover, .live-stop:hover, .live-touch:hover { background: var(--ink); color: #fff; }
+.live-go:focus-visible, .live-stop:focus-visible, .live-touch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.live-go .dot, .live-tag .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f7931a; margin-right: 8px; vertical-align: 0; }
+.live-tag .dot { animation: live-pulse 2s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: .35; } }
+.live-tag { cursor: default; border-color: var(--rule); }
+.live-note { border: 0; padding-left: 4px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--mute); }
+[hidden].live-go, [hidden].live-stop, [hidden].live-tag, [hidden].live-touch, [hidden].live-note { display: none; }
+@media (prefers-reduced-motion: reduce) { .live-tag .dot { animation: none; } .live-frame, .hero-frame.has-live > img, .hero-frame.has-live > video { transition: none; } }
