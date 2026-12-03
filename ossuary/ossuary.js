@@ -123,8 +123,7 @@
             if (!showSkull || !D[l + 2]) continue;
             const T1 = D[r] / 255, T2 = D[r + 2] / 255;
             if (tS < T1) { val[k] = (D[l + 2] - 1) / 254 * age; cov[k] = 2; }
-            else if (D[r + 1] && tS < T2) { let v = (D[r + 1] - 1) / 254; const s = tS - T1; if (s < 0.012) v = Math.max(v, 1 - s / 0.012); val[k] = v; cov[k] = 2; }
-            else { const s = tS - T2; if (s < 0.012) { val[k] = 0.85 * (1 - s / 0.012); cov[k] = 2; } }
+            else if (D[r + 1] && tS < T2) { val[k] = (D[r + 1] - 1) / 254; cov[k] = 2; }   // no flash where the bone just rotted (user: remove the spots of light)
         }
         return { val, cov };
     }
