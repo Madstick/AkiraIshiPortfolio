@@ -16,6 +16,8 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(__file__))
 import analytics  # noqa: E402
 import content as C  # noqa: E402
+from concepts import CONCEPTS, PUBLISH as SHOW_CONCEPTS  # noqa: E402
+import seo as SEO  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BY_SLUG = {w['slug']: w for w in C.WORKS + C.OTHER}
@@ -136,7 +138,7 @@ def is_dark(w):
 
 
 # ------------------------------------------------------------------ page shell
-def head(title, title_fr, desc, url, og_image, extra=''):
+def head(title, title_fr, desc, url, og_image, extra='', keywords=(), og_alt=''):
     return '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -147,7 +149,7 @@ def head(title, title_fr, desc, url, og_image, extra=''):
 <meta name="x-title-en" content="%(title)s">
 <meta name="description" content="%(desc)s">
 <meta name="author" content="Akira Ishi">
-<meta name="robots" content="index, follow">
+%(kw)s<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="%(site)s%(url)s">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
@@ -161,7 +163,7 @@ def head(title, title_fr, desc, url, og_image, extra=''):
 <meta property="og:image" content="%(site)s%(og)s">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+%(alt)s<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="%(handle)s">
 <meta name="twitter:creator" content="%(handle)s">
 <meta name="twitter:title" content="%(title)s">
@@ -174,7 +176,9 @@ def head(title, title_fr, desc, url, og_image, extra=''):
 %(extra)s%(analytics)s
 </head>
 ''' % dict(title=esc(title), title_fr=esc(title_fr), desc=esc(desc), site=C.SITE, url=url, og=og_image,
-           handle=C.X_HANDLE, fonts=FONTS, extra=extra, analytics=analytics.tag())
+           handle=C.X_HANDLE, fonts=FONTS, extra=extra, analytics=analytics.tag(),
+           kw=('<meta name="keywords" content="%s">\n' % esc(', '.join(keywords))) if keywords else '',
+           alt=('<meta property="og:image:alt" content="%s">\n<meta name="twitter:image:alt" content="%s">\n' % (esc(og_alt), esc(og_alt))) if og_alt else '')
 
 
 NAV = [
@@ -271,6 +275,9 @@ def build_home():
         latest_html += '<a href="%s"%s><div><b>%s%s</b><span class="f">%s</span></div>%s</a>' % (
             it['url'], ' target="_blank" rel="noopener"' if it['external'] else '', esc(it['title']), chain_html(it['chain']),
             bi(it['line']), '<span class="tag">%s</span>' % bi(it['status']) if it['status'] else '')
+    news_html = ''.join(
+        '<a href="%s"><span class="mono">%s</span><div><b>%s</b><p>%s</p></div></a>' % (url, esc(d), esc(t), esc(x))
+        for d, t, x, url in C.NEWS)
     chapters = [c for c in C.CHAPTERS if c['key'] != '0']
     index_html = ''.join(
         '<a href="/work.html#%s"><span class="mono">%s</span><span>%s</span><span class="mono">%s</span></a>' % (
@@ -304,11 +311,12 @@ def build_home():
         cell('beaties', '', ('In development', 'En développement')),
         text_cell('dualithm', ('In development', 'En développement')),
         cell('navigating-the-trenches'),
-        cell('knights-of-the-round-table', '', ('Prologue', 'Prologue')),
         cell('aodach'), cell('comics-extracts'),
     ])
     desc = ('Akira Ishi writes code to map what it is to be human - one work, multiple facets, all linked by a hidden story.')
-    out = head('Akira Ishi | Generative artist', 'Akira Ishi | Artiste génératif', desc, '/', '/images/og/home.jpg',
+    sp = SEO.PAGES['home']
+    out = head(sp['title'], sp['title'], sp['desc'], '/', '/images/og/home.jpg', keywords=sp['keywords'],
+               og_alt='Akira Ishi, generative artist: a contact sheet of works on Bitcoin Ordinals',
                extra='<link rel="preload" as="image" href="/images/projects/ossuary.webp" fetchpriority="high">\n' +
                jsonld({'@context': 'https://schema.org', '@graph': [
                    {'@type': 'WebSite', 'name': C.NAME, 'url': C.SITE + '/', 'inLanguage': 'en', 'description': desc},
@@ -321,16 +329,17 @@ def build_home():
       <p class="home-one">%s</p>
       <p class="home-based">%s</p>
       <div class="latest"><h2>%s</h2>%s</div>
+      <div class="news"><h2>News</h2>%s</div>
     </div>
     <div class="index"><h2>%s</h2>%s</div>
   </div>
   <div class="sheet">%s</div>
 </div>
 </main>
-''' % (C.NAME, bi(C.ONELINER), bi(C.BASED), bi(('Latest', 'Dernières œuvres')), latest_html,
+''' % (C.NAME, bi(C.ONELINER), bi(C.BASED), bi(('Latest', 'Dernières œuvres')), latest_html, news_html,
        bi(('The work, in three chapters', "L'œuvre, en trois chapitres")), index_html, sheet)
     out += footer()
-    write('index.html', fx(out, enter=('home-name', 'home-one', 'home-based', 'latest', 'index'), cells=True))
+    write('index.html', fx(out, enter=('home-name', 'home-one', 'home-based', 'latest', 'news', 'index'), cells=True))
 
 
 # ------------------------------------------------------------------ work page
@@ -390,7 +399,12 @@ def build_work():
         for p in C.PRESS)
 
     desc = short(C.STATEMENT_SHORT[0])
-    out = head('Akira Ishi | Work', 'Akira Ishi | Œuvres', desc, '/work.html', '/images/og/work.jpg')
+    sp = SEO.PAGES['work']
+    out = head(sp['title'], sp['title'], sp['desc'], '/work.html', '/images/og/work.jpg', keywords=sp['keywords'],
+               extra=jsonld({'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Work by Akira Ishi',
+                             'url': C.SITE + '/work.html', 'description': sp['desc'], 'keywords': ', '.join(sp['keywords']),
+                             'author': PERSON, 'hasPart': [{'@type': 'VisualArtwork', 'name': x['title'], 'url': C.SITE + work_url(x)}
+                                                           for x in C.WORKS + C.OTHER]}))
     out += '<body>\n' + header('work') + '''<main id="main">
 <section class="intro"><div class="label">%s</div><p>%s</p></section>
 <section class="lat"><div class="label">%s</div>
@@ -457,6 +471,22 @@ def build_piece(group, i, w):
         '<figure><img src="/%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (
             url_path(p), wd, ht, esc(cap[0]), bi(cap)) for p, wd, ht, cap in w['extras'])
 
+    ov = C.OVERVIEW.get(w['slug'])
+    overview = ('<section class="overview"><div class="ov-head"><h2 class="label">%s</h2><p>%s</p>'
+                '<a class="ov-cta" href="%s">%s &rarr;</a></div><a class="ov-pic" href="%s" aria-label="%s">'
+                '<img src="/%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"></a></section>' % (
+                    esc(ov['title']), esc(ov['text']), ov['url'], esc(ov['cta']), ov['url'], esc(ov['cta']),
+                    ov['img'][0], ov['img'][1], ov['img'][2], esc(ov['alt']))) if ov else ''
+
+    rows = CONCEPTS.get(w['slug'], []) if SHOW_CONCEPTS else []
+    mech = ('<section class="mech-sec"><div class="mech-head"><h2 class="label">Concepts</h2>'
+            '<p>Every rule in the work stands for something. Open one to see how it works and what it means.</p></div>'
+            '<div class="mech-list">%s</div></section>' % ''.join(
+                '<details class="mech"><summary><span class="mech-n mono">%02d</span><span class="mech-what">%s</span>'
+                '<span class="mech-why">%s</span></summary><div class="mech-body"><div><p class="label">The mechanic</p><p>%s</p></div>'
+                '<div><p class="label">What it stands for</p><p>%s</p></div></div></details>' % (k + 1, esc(a), esc(b), esc(c), esc(d))
+                for k, (a, b, c, d) in enumerate(rows))) if rows else ''
+
     prev_w = group[i - 1] if i > 0 else None
     next_w = group[i + 1] if i < len(group) - 1 else None
     pn = '<nav class="pn" aria-label="%s">%s%s</nav>' % (
@@ -464,15 +494,23 @@ def build_piece(group, i, w):
         ('<a href="%s"><div class="label">%s</div><b>%s</b></a>' % (work_url(prev_w), bi(('Previous', 'Précédente')), esc(prev_w['title']))) if prev_w else '<span></span>',
         ('<a href="%s"><div class="label">%s</div><b>%s</b></a>' % (work_url(next_w), bi(('Next', 'Suivante')), esc(next_w['title']))) if next_w else '<span></span>')
 
-    title_en = '%s | Akira Ishi' % w['title']
-    desc_meta = short(w['desc'][0][0])
+    sw = SEO.WORKS.get(w['slug'], {})
+    title_en = sw.get('title') or '%s | Akira Ishi' % w['title']
+    desc_meta = sw.get('desc') or short(w['desc'][0][0])
+    kws = sw.get('keywords', []) + ['Akira Ishi', 'generative art']
     og = '/images/og/%s.jpg' % w['slug'] if w['still'] else '/images/og/work.jpg'
     artwork = {'@context': 'https://schema.org', '@type': 'VisualArtwork', 'name': w['title'],
                'url': C.SITE + work_url(w), 'image': C.SITE + og, 'description': w['desc'][0][0],
-               'artform': 'Generative art', 'artMedium': w['tech'][0], 'creator': PERSON}
+               'artform': 'Generative art', 'artMedium': w['tech'][0], 'creator': PERSON,
+               'keywords': ', '.join(kws), 'genre': 'Generative art'}
     if w['date']:
         artwork['dateCreated'] = date_iso(w['date'])
-    out = head(title_en, title_en, desc_meta, work_url(w), og, extra=jsonld(artwork))
+    crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Akira Ishi', 'item': C.SITE + '/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'Work', 'item': C.SITE + '/work.html'},
+        {'@type': 'ListItem', 'position': 3, 'name': w['title'], 'item': C.SITE + work_url(w)}]}
+    out = head(title_en, title_en, desc_meta, work_url(w), og, extra=jsonld(artwork) + jsonld(crumbs), keywords=kws,
+               og_alt='%s by Akira Ishi%s' % (w['title'], (': ' + w['facet'][0]) if w['facet'] else ''))
     out += '<body>\n' + header('work') + '''<main id="main">
 <div class="crumb"><a href="/work.html">%s</a> / <a href="/work.html#%s">%s</a></div>
 <section class="hero">%s</section>
@@ -488,14 +526,14 @@ def build_piece(group, i, w):
     <div class="links">%s</div>
   </div>
 </section>
-%s%s
+%s%s%s%s
 </main>
 ''' % (bi(('Work', 'Œuvres')), chapter_anchor(c), bi(ct), frame, esc(w['title']), chain_html(C.CHAIN.get(w['slug'])), key_mark(),
        ('<span class="tag status">%s</span>' % bi(w['status'])) if w['status'] else '',
        ('<p class="facet">%s</p>' % bi(w['facet'])) if w['facet'] else '', ''.join(facts), logic, desc,
-       links, '<section class="extras">%s</section>' % extras if extras else '', pn)
+       links, overview, mech, '<section class="extras">%s</section>' % extras if extras else '', pn)
     out += footer()
-    write('work/%s.html' % w['slug'], fx(out, enter=('crumb', 'facet'), reveal=('facts', 'logic', 'desc', 'links', 'extras', 'pn')))
+    write('work/%s.html' % w['slug'], fx(out, enter=('crumb', 'facet'), reveal=('facts', 'logic', 'desc', 'links', 'overview', 'mech-sec', 'extras', 'pn')))
 
 
 # ------------------------------------------------------------------ about
@@ -534,7 +572,8 @@ def build_about():
     cv += ''.join(cv_line('', sp['title'], sp['line'], sp['url']) for sp in C.SIDE)
 
     desc = short(C.BIO[0], 160)
-    out = head('About | Akira Ishi', 'À propos | Akira Ishi', desc, '/about.html', '/images/og/about.jpg',
+    sp = SEO.PAGES['about']
+    out = head(sp['title'], sp['title'], sp['desc'], '/about.html', '/images/og/about.jpg', keywords=sp['keywords'],
                extra=jsonld({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': 'About Akira Ishi',
                              'url': C.SITE + '/about.html', 'mainEntity': PERSON}))
     out += '<body>\n' + header('about') + '''<main id="main">

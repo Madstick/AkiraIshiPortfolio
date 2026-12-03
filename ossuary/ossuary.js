@@ -706,7 +706,7 @@
     window.__ossuaryChronicle = chronicle;
     chronicle();
 
-    /* ---------- life in the crypt: embers in the empty sockets, dust in the light, and new pieces falling in ----------
+    /* ---------- life in the crypt: dust in the light, and new pieces falling in ----------
        One more small canvas over the wall in view, cleared each frame: about 20 frames a second, faster only while a
        piece is falling; paused like the rain, and none of it for reduced motion. */
     (function life() {
@@ -726,14 +726,9 @@
             cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
             return true;
         }
-        // an ember, and a mote, drawn once
+        // a mote, drawn once
         const sprite = (r, stops) => { const c = document.createElement('canvas'); c.width = c.height = r * 2; const x = c.getContext('2d'), g = x.createRadialGradient(r, r, 0, r, r, r); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return c; };
-        const embers = {};
-        const emberOf = (pal) => embers[pal] || (embers[pal] = (() => { const R = RAMPS[pal] || RAMPS.green; return sprite(32, [[0, 'rgba(250,255,235,.95)'], [0.14, 'rgba(' + R[255] + ',.8)'], [0.38, 'rgba(' + R[215] + ',.22)'], [0.7, 'rgba(' + R[150] + ',.05)'], [1, 'rgba(' + R[100] + ',0)']]); })());
         const mote = sprite(8, [[0, 'rgba(220,255,225,.9)'], [0.4, 'rgba(150,255,170,.35)'], [1, 'rgba(95,245,138,0)']]);
-        // the sockets of each skull: found by the build in its bone light (models.js `eyes`, frame pixels); a phase each
-        const sockets = new Map();
-        laid.forEach((p) => sockets.set(p.id, (p.model.eyes || []).map(([x, y, r]) => [x, y, r, Math.random() * 6.3])));
         // dust, drifting up through the light over the pile
         const DUST = [];
         for (let i = 0; i < (small() ? 16 : 30); i++) DUST.push({ x: X0 + SHIFT - 0.8 + Math.random() * (X1 - X0 + 1.6), h: Math.random() * (PILE.H + 1.2), v: 0.04 + Math.random() * 0.08, ph: Math.random() * 6.3, s: 0.6 + Math.random() * 0.9, life: Math.random() });
@@ -756,21 +751,7 @@
             const st = scroller.scrollTop + B.top, Uc = U * D;
             ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
             ctx.globalCompositeOperation = 'lighter';
-            // embers, in the sockets of the bone
-            for (const p of laid) {
-                if (!shownNow(p) || p.stage.e < 3) continue;
-                const S = sockets.get(p.id); if (!S) continue;
-                const c = Math.cos(p.ang), s = Math.sin(p.ang);
-                for (const [sx, sy, sr, ph] of S) {
-                    const lx = ((sx + 0.5) / BW - 0.5) * FW, ly = ((sy + 0.5) / BH - 0.5) * FH;
-                    const X = (p.cx + lx * c - ly * s) * Uc, Y = ((p.cy + lx * s + ly * c) * U - st) * D;
-                    if (Y < -40 || Y > cv.height + 40) continue;
-                    const t = now / 1000, fl = 0.36 + 0.1 * Math.sin(t * 0.46 + ph) + 0.06 * Math.sin(t * 1.42 + ph * 3);   // a slow breathing, no flicker
-                    const r = sr * FW / BW * Uc * (0.85 + 0.08 * Math.sin(t * 0.26 + ph));
-                    ctx.globalAlpha = clamp(fl, 0, 1);
-                    ctx.drawImage(emberOf(p.model.pal), X - r, Y - r, r * 2, r * 2);
-                }
-            }
+            // (no more embers in the sockets: the artist took them out, 2026-12-02)
             // dust in the light
             for (const m of DUST) {
                 m.h += m.v * dt; m.ph += dt * 0.7; m.life += dt * 0.06;

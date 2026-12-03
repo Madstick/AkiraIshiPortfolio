@@ -318,3 +318,52 @@ img, video { display: block; max-width: 100%; }
     .fx-io [data-r]:not(.in) { animation: r-failsafe 0s 2.5s forwards; }   /* if the script never comes, show it anyway */
     @keyframes r-failsafe { to { opacity: 1; transform: none; } }
 }
+
+/* ---------- concept and mechanics, on each work page: one row per rule, opened to read ---------- */
+.mech-sec { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 0 var(--pad) 64px; }
+.mech-head p { color: var(--mute); margin-top: 10px; max-width: 320px; }
+.mech-list { border-top: 1px solid var(--ink); }
+.mech { border-bottom: 1px solid var(--rule); }
+.mech summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 2.6em minmax(0, 1fr) minmax(0, 1fr) 1.2em; gap: 0 14px; align-items: baseline; padding: 15px 2px; }
+.mech summary::-webkit-details-marker { display: none; }
+.mech summary::after { content: '+'; font: 300 22px/1 'IBM Plex Sans', sans-serif; text-align: right; color: var(--faint); transition: transform .25s ease; }
+.mech[open] summary::after { transform: rotate(45deg); color: var(--ink); }
+.mech summary:hover .mech-what { text-decoration: underline; text-underline-offset: 4px; }
+.mech summary:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.mech-n { font-size: 12px; color: var(--faint); }
+.mech-what { font-weight: 500; font-size: 16px; }
+.mech-why { font-style: italic; color: var(--mute); }
+.mech-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; padding: 0 2px 22px calc(2.6em + 16px); }
+.mech-body .label { color: var(--faint); }
+.mech-body p:not(.label) { font-size: 15px; line-height: 1.65; margin-top: 6px; }
+.mech[open] .mech-body { animation: mech-in .35s ease; }
+@keyframes mech-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 860px) {
+    .mech-sec { grid-template-columns: 1fr; gap: 18px; }
+    .mech summary { grid-template-columns: 2.2em minmax(0, 1fr) 1.2em; }
+    .mech-why { grid-column: 2; grid-row: 2; margin-top: 3px; }
+    .mech summary::after { grid-column: 3; grid-row: 1; }
+    .mech-body { grid-template-columns: 1fr; padding-left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .mech[open] .mech-body { animation: none; } .mech summary::after { transition: none; } }
+
+/* ---------- home: news, under Latest ---------- */
+.news { margin-top: 36px; }
+.news h2 { font: 400 12px 'IBM Plex Mono', monospace; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
+.news a { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid #ddd; text-decoration: none; }
+.news a .mono { font-size: 12px; color: var(--faint); padding-top: 3px; }
+.news b { display: block; font: 500 16px/1.3 'IBM Plex Sans', sans-serif; }
+.news p { color: #555; font-size: 13px; line-height: 1.5; margin-top: 3px; }
+.news a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 860px) { .news a { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---------- work page: overview of a companion page (the Ossuary's crypt) ---------- */
+.overview { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 0 var(--pad) 64px; }
+.ov-head p { color: var(--mute); margin-top: 10px; max-width: 360px; }
+.ov-cta { display: inline-block; margin-top: 18px; font: 400 12px 'IBM Plex Mono', monospace; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+.ov-cta:hover { border-bottom-width: 2px; }
+.ov-pic { display: block; background: #050605; overflow: hidden; }
+.ov-pic img { width: 100%; height: auto; transition: transform .8s var(--ease); }
+.ov-pic:hover img { transform: scale(1.02); }
+@media (max-width: 860px) { .overview { grid-template-columns: 1fr; gap: 18px; } }
+@media (prefers-reduced-motion: reduce) { .ov-pic img { transition: none; } }

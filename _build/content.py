@@ -669,3 +669,26 @@ for _w in WORKS + OTHER:
     _d = DATES.get(_w['slug'])
     _w['date'] = _d
     _w['year'] = str(_d[0]) if _d else None
+
+# ---------------------------------------------------------------- news (home page, newest first)
+# (date shown, title, short text, link)
+NEWS = [
+    ('Nov 2026', 'The crypt is open',
+     'Every piece of The Ossuary collected now lies in one pile of bones, each shown as it is today on the Bitcoin '
+     'block clock. Drag through time to watch the whole pile rot.', '/Ossuary'),
+    ('Oct 2026', 'The Ossuary is released',
+     'A human face inscribed on Bitcoin that dies once: 666 pieces, each counting down to its own hour, block after block.',
+     '/work/the-ossuary.html'),
+]
+
+# ---------------------------------------------------------------- overviews: a picture of a companion page, on a work page
+OVERVIEW = {
+    'the-ossuary': dict(
+        title='The crypt',
+        text='Every piece collected falls onto one pile, in the order it came, in a crypt of bones lit only by their own '
+             'phosphor glow. Each is shown as it is today: alive, turning, losing its flesh, bone, or remains. Drag through '
+             'time to watch the whole pile rot, see who changes next, and look closer at any of them.',
+        img=('images/work/the-ossuary-crypt.webp', 1600, 773),
+        alt='The crypt of The Ossuary: faces and skulls piled together on a floor of bones, glowing green in the dark',
+        url='/Ossuary', cta='Enter the crypt'),
+}
