@@ -391,3 +391,24 @@ img, video { display: block; max-width: 100%; }
 .live-note { border: 0; padding-left: 4px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--mute); }
 [hidden].live-go, [hidden].live-stop, [hidden].live-tag, [hidden].live-touch, [hidden].live-note { display: none; }
 @media (prefers-reduced-motion: reduce) { .live-tag .dot { animation: none; } .live-frame, .hero-frame.has-live > img, .hero-frame.has-live > video { transition: none; } }
+
+/* ---------- the viewer under the picture: arrows and a Random button through the work's pieces (live.js) ---------- */
+.vw-bar { flex-basis: 100%; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+.vw-btn { font: 400 11px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; background: #fff; color: var(--ink);
+    border: 1px solid var(--ink); border-radius: 999px; padding: 7px 12px; line-height: 1; cursor: pointer; }
+.vw-btn:hover { background: var(--ink); color: #fff; }
+.vw-btn:focus-visible, .vw-cap:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.vw-count { font: 400 11px 'IBM Plex Mono', monospace; letter-spacing: .06em; color: var(--mute); min-width: 74px; text-align: center; }
+.vw-cap { font-size: 13px; color: var(--mute); margin-left: 4px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+a.vw-cap[href]:hover { color: var(--ink); text-decoration: underline; }
+.vw-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.vw-img[hidden], .vw-wait[hidden] { display: none; }
+.vw-wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 400 11px 'IBM Plex Mono', monospace;
+    letter-spacing: .06em; text-transform: uppercase; color: #9a9a9a; pointer-events: none; }
+.hero-frame.vw-away { background: #000; }
+.hero-frame.vw-away > img:not(.vw-img), .hero-frame.vw-away > video { opacity: 0; }
+/* a picture of something leads to it */
+.extras .ex-link { display: block; overflow: hidden; }
+.extras .ex-link img { transition: transform .8s var(--ease); }
+.extras .ex-link:hover img { transform: scale(1.02); }
+@media (prefers-reduced-motion: reduce) { .extras .ex-link img { transition: none; } }

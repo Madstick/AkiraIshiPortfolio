@@ -244,8 +244,9 @@ WORKS = [
         inscription=('85158696', 'https://ordinals.com/inscription/85158696'),
         media=('img', 'images/projects/Technosignatures2.webp', 850, 850), still='images/projects/Technosignatures2.webp',
         extras=[('images/projects/technosignatures-website.webp', 909, 977,
-                 ('The Technosignatures website', 'Le site de Technosignatures')),
-                ('images/projects/3dviewer.webp', 900, 900, ('The 3D viewer', 'Le visualiseur 3D'))],
+                 ('The Technosignatures website', 'Le site de Technosignatures'), 'https://technosignatures.xyz/'),
+                ('images/projects/3dviewer.webp', 900, 900, ('The 3D viewer', 'Le visualiseur 3D'),
+                 'https://technosignatures.xyz/3d-viewer/3dviewer.html')],
         alt=('Technosignatures: a grey-violet alien landscape with a sphere and tangled black lines',
              'Technosignatures : un paysage extraterrestre gris-violet avec une sphère et des lignes noires enchevêtrées'),
     ),
@@ -702,5 +703,25 @@ LIVE = {
     'beaties': ('c08fc18bd7bf9d7045e1c9272739bee611efe9197fafbb2ac09171320899dfc5i0', False),
     'connecting': ('5addbcf2beb3f10a0d0c263585d65041d770bd4c9ddd3a18bd6050479b8f73a9i0', False),
     'navigating-the-trenches': ('ce22bc157da20ef73a2522e33c8939565211f265f33d2e764c8ff32f93bbfc28i0', False),
-    'the-ossuary': ('723989005cd309ccd823842a55f7b6673ae4363d0b8ae71c6765e34f3b4ad4b7i0', False),   # the newest piece
+    'the-ossuary': ('3188963476ceae8243ad4707ee9f84e3b12e3c72a8a56a4467cc647a766486aci0', False),   # #3, the artist's pick
 }
+
+# Where a piece's randomness comes from, shown in the facts of its page (checked in each inscription's code: Connecting
+# and Navigating the Trenches are not seeded this way, and Beaties is not out yet)
+SEED = {
+    'four-seasons': ('Seeded by its own inscription ID: each piece is one of a kind, and draws the same every time it runs.', ''),
+    'technosignatures': ('Seeded by its own inscription ID, with the sat it sits on playing its part: each piece is one of a kind.', ''),
+    'the-ossuary': ('Seeded by its own inscription ID: the face, the skull and the hour it dies. Nobody chose them, not even the artist.', ''),
+}
+
+# Where a work runs live, linked from its page: the inscription's own page on Bitcoin, or the generator
+LIVE_LINK = {
+    'aodach': ('Live, on Art Blocks', 'https://generator.artblocks.io/42161/0x47a91457a3a1f700097199fd63c039c4784384ab/92000000'),
+}
+
+# ---------------------------------------------------------------- the viewer under the picture
+# Arrows and a Random button that step through the work's pieces, live where they can run (live.js).
+# The pieces are in data/pools/<slug>.json (made by _build/build_pools.py); the Ossuary reads ossuary/minted.js.
+# Not for Connecting, Navigating the Trenches and Comics Extracts (by choice), nor for the works with one picture.
+VIEWER = ['four-seasons', 'technosignatures', 'the-ossuary', 'jardin-algorithmique', 'aodach', 'whats-the-point',
+          'tezos-curated-works', 'googly-rocks']

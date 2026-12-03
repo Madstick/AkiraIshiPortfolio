@@ -220,7 +220,10 @@ def status_tag(w):
     return '<span class="tag">%s</span>' % bi(w['status']) if w['status'] else ''
 
 
-def key_mark():
+def key_mark(w):
+    """The mark of a hidden secret: only on the works of the story, never on the other works."""
+    if w['chapter'] == 'X':
+        return ''
     return ('<span class="key" aria-label="A secret is hidden here" title="A secret is hidden in this work" '
             '>&#9919;</span>')
 
@@ -348,7 +351,7 @@ def row_html(w):
     thumb = media_tag(w) if w['media'] else ''
     return ('<a class="row" href="%s"><div class="no">%s</div><div class="th%s">%s</div>'
             '<div class="ti"><span class="t">%s</span>%s%s%s</div><div class="fa">%s</div><div class="te">%s</div></a>') % (
-        work_url(w), number(w), dark, thumb, esc(w['title']), chain_html(C.CHAIN.get(w['slug'])), key_mark(), status_tag(w),
+        work_url(w), number(w), dark, thumb, esc(w['title']), chain_html(C.CHAIN.get(w['slug'])), key_mark(w), status_tag(w),
         bi(w['facet']), bi(w['tech']))
 
 
@@ -437,9 +440,35 @@ def hero_frame(w):
     ratio = width / float(height)
     shown = 800 if ratio > 1.3 else (560 if ratio < 0.9 else 820)   # px: wide, tall, near-square
     live = C.LIVE.get(w['slug'])
-    attrs = (' data-live="%s" data-heavy="%d" data-title="%s"' % (live[0], 1 if live[1] else 0, esc(w['title']))) if live else ''
+    attrs = (' data-live="%s" data-heavy="%d"' % (live[0], 1 if live[1] else 0)) if live else ''
+    pool = pool_of(w)
+    if pool:
+        attrs += ' data-pool="%s" data-pool-n="%d" data-href="%s"' % (pool[0], pool[1], esc(own_link(w) or ''))
+    if attrs:
+        attrs += ' data-title="%s"' % esc(w['title'])
     return '<div class="hero-frame%s"%s style="--w:%dpx;--r:%.4f">%s</div>' % (
         ' dk' if is_dark(w) or live else '', attrs, shown, ratio, media_tag(w, lazy=False))
+
+
+def pool_of(w):
+    """The pieces the viewer steps through: (url, how many), or None."""
+    if w['slug'] not in C.VIEWER:
+        return None
+    if w['slug'] == 'the-ossuary':
+        ctx = open(os.path.join(ROOT, 'ossuary', 'minted.js'), encoding='utf8').read()
+        return ('ossuary', len(re.findall(r"\{ id: '", ctx)))
+    data = json.load(open(os.path.join(ROOT, 'data', 'pools', w['slug'] + '.json'), encoding='utf8'))
+    return ('/data/pools/%s.json' % w['slug'], len(data['items']))
+
+
+def own_link(w):
+    """Where the picture at the top leads: the piece running live, its inscription, or its own page."""
+    if w['slug'] in C.LIVE:
+        return 'https://ordinals.com/inscription/' + C.LIVE[w['slug']][0]
+    for kind, _, url in w['links']:
+        if kind in ('live', 'marketplace'):
+            return url
+    return None
 
 
 def build_piece(group, i, w):
@@ -459,6 +488,8 @@ def build_piece(group, i, w):
         shown = iid if len(iid) <= 20 else iid[:6] + '…' + iid[-5:]
         facts.append('<div><dt>%s</dt><dd><a class="plain-link" href="%s" target="_blank" rel="noopener">#%s</a></dd></div>' % (
             bi(('Inscription', 'Inscription')), iurl, esc(shown)))
+    if w['slug'] in C.SEED:
+        facts.append('<div><dt>Randomness</dt><dd>%s</dd></div>' % bi(C.SEED[w['slug']]))
     if w['status']:
         facts.append('<div><dt>%s</dt><dd>%s</dd></div>' % (bi(('Status', 'Statut')), bi(w['status'])))
 
@@ -466,12 +497,24 @@ def build_piece(group, i, w):
     desc = ''.join('<p>%s</p>' % bi(p) for p in w['desc'])
     kinds = {'live': ('Live', 'En direct'), 'marketplace': ('Marketplace', 'Marketplace'),
              'inscription': ('Inscription', 'Inscription'), 'article': ('Article', 'Article')}
+    all_links = list(w['links'])
+    live_url = ('https://ordinals.com/content/' + C.LIVE[w['slug']][0]) if w['slug'] in C.LIVE else None
+    if w['slug'] in C.LIVE_LINK:
+        lab, live_url = C.LIVE_LINK[w['slug']]
+        all_links.insert(0, ('live', (lab, lab), live_url))
+    elif live_url and not any(u == live_url for _, _, u in all_links):
+        all_links.insert(0, ('live', ('Live version, on Bitcoin', 'Version en direct, sur Bitcoin'), live_url))
     links = ''.join('<a href="%s"%s><span>%s</span><span class="k">%s</span></a>' % (
         url, '' if url.startswith('https://akiraishi.com') else ' target="_blank" rel="noopener"', bi(lab), bi(kinds[kind]))
-        for kind, lab, url in w['links'])
-    extras = ''.join(
-        '<figure><img src="/%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (
-            url_path(p), wd, ht, esc(cap[0]), bi(cap)) for p, wd, ht, cap in w['extras'])
+        for kind, lab, url in all_links)
+    def extra(e):
+        p, wd, ht, cap = e[:4]
+        img = '<img src="/%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">' % (url_path(p), wd, ht, esc(cap[0]))
+        if len(e) > 4:   # a picture of something leads to it
+            img = '<a class="ex-link" href="%s" target="_blank" rel="noopener">%s</a>' % (e[4], img)
+            cap = (cap[0] + ' ↗', cap[1] + ' ↗')
+        return '<figure>%s<figcaption>%s</figcaption></figure>' % (img, bi(cap))
+    extras = ''.join(extra(e) for e in w['extras'])
 
     ov = C.OVERVIEW.get(w['slug'])
     overview = ('<section class="overview"><div class="ov-head"><h2 class="label">%s</h2><p>%s</p>'
@@ -512,7 +555,7 @@ def build_piece(group, i, w):
         {'@type': 'ListItem', 'position': 2, 'name': 'Work', 'item': C.SITE + '/work.html'},
         {'@type': 'ListItem', 'position': 3, 'name': w['title'], 'item': C.SITE + work_url(w)}]}
     live_extra = ('<link rel="preconnect" href="https://ordinals.com">\n<script src="/live.js" defer></script>\n'
-                  if w['slug'] in C.LIVE else '')
+                  if w['slug'] in C.LIVE or w['slug'] in C.VIEWER else '')
     out = head(title_en, title_en, desc_meta, work_url(w), og, extra=live_extra + jsonld(artwork) + jsonld(crumbs), keywords=kws,
                og_alt='%s by Akira Ishi%s' % (w['title'], (': ' + w['facet'][0]) if w['facet'] else ''))
     out += '<body>\n' + header('work') + '''<main id="main">
@@ -532,7 +575,7 @@ def build_piece(group, i, w):
 </section>
 %s%s%s%s
 </main>
-''' % (bi(('Work', 'Œuvres')), chapter_anchor(c), bi(ct), frame, esc(w['title']), chain_html(C.CHAIN.get(w['slug'])), key_mark(),
+''' % (bi(('Work', 'Œuvres')), chapter_anchor(c), bi(ct), frame, esc(w['title']), chain_html(C.CHAIN.get(w['slug'])), key_mark(w),
        ('<span class="tag status">%s</span>' % bi(w['status'])) if w['status'] else '',
        ('<p class="facet">%s</p>' % bi(w['facet'])) if w['facet'] else '', ''.join(facts), logic, desc,
        links, overview, mech, '<section class="extras">%s</section>' % extras if extras else '', pn)

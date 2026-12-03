@@ -423,6 +423,35 @@
         liveGiveUp = setTimeout(() => { if (current === p && !liveF.classList.contains('is-on')) liveWait.classList.remove('is-on'); }, 30000);   // ordinals.com not answering: the still stays
         liveF.src = 'https://ordinals.com/content/' + p.id;
     }
+    /* where the close-up stands on the time line: now, the past, the future; and the piece's own last and next change */
+    function lifeOf(p) {
+        const h = p.height, F = p.fate;
+        return [[h, 0], [h + F.hour, 1], [h + F.hour + F.turn, 2], [h + F.hour + F.flesh, 3], [h + F.hour + F.flesh + 0.04 * F.bone, 4], [h + F.hour + F.flesh + F.bone, 5]];
+    }
+    function showWhenFor(p) {
+        const el = document.getElementById('look-when'), life = document.getElementById('look-life');
+        if (!TIP || !p.height) { el.innerHTML = ''; life.innerHTML = ''; return; }
+        const B = tipExact(), d = VIEW == null ? 0 : VIEW - liveQ();
+        if (VIEW == null) {
+            el.dataset.when = 'now';
+            el.innerHTML = '<b>Now</b><span>' + W.block(TIP, TIP_EST) + '</span>';
+        } else if (d < 0) {
+            el.dataset.when = 'past';
+            el.innerHTML = '<b>The past</b><span>' + W.ago(dur(d)) + ' · ' + W.block(VIEW, false) + '</span>' +
+                '<small>As it was then. The live inscription only shows now: <button type="button" class="look-now">back to now</button></small>';
+        } else {
+            el.dataset.when = 'future';
+            el.innerHTML = '<b>The future</b><span>' + W.inn(dur(d)) + ' · ' + W.block(VIEW, false) + '</span>' +
+                '<small>As its seed says it will be. The live inscription only shows now: <button type="button" class="look-now">back to now</button></small>';
+        }
+        const ev = lifeOf(p), before = ev.filter((e) => e[0] <= B).pop(), next = ev.find((e) => e[0] > B), out = [];
+        if (before) out.push('<li><span>' + 'Last' + '</span>' + W.past[before[1]] + ' · ' + W.ago(dur(B - before[0])) + '</li>');
+        out.push(next ? '<li><span>Next</span>' + W.next[next[1]] + ' · ' + W.inn(dur(next[0] - B)) + '</li>' : '<li><span>Next</span>' + W.still + '</li>');
+        life.innerHTML = out.join('');
+        const nb = el.querySelector('.look-now');
+        if (nb) nb.addEventListener('click', () => { const b2 = document.getElementById('time-now'); if (b2) b2.click(); requestAnimationFrame(() => requestAnimationFrame(() => current && showBig(current))); });
+    }
+
     let current = null;
     async function showBig(p) {
         current = p;
@@ -446,7 +475,9 @@
         document.getElementById('look-prev').disabled = p.index === 0;
         document.getElementById('look-next').disabled = p.index === pieces.length - 1;
         lookC.setAttribute('aria-label', 'The Ossuary #' + p.n + (ok ? ', ' + EPOCHS[st.e].name : ''));
-        live(p);
+        showWhenFor(p);
+        // the live inscription runs on today's block: only when the time line is on now
+        live(VIEW == null ? p : null);
         if (!ok) { const x = lookC.getContext('2d'); lookC.width = BW * GS; lookC.height = BH * GS; x.fillStyle = '#000'; x.fillRect(0, 0, lookC.width, lookC.height); return; }
         const pic = await pictureOf(p);
         if (current === p) drawLook(p, pic.V);

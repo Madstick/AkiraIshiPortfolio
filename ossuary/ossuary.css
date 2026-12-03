@@ -198,6 +198,17 @@ h1 { font: 300 clamp(40px, 7vw, 72px)/1.05 'IBM Plex Sans', sans-serif; letter-s
   .look-inner { grid-template-columns: 1fr; }
   .look-fig { aspect-ratio: auto; height: min(60vh, calc((100vw - 24px) * 1.25)); }
 }
+/* when on the time line: now, the past, the future */
+.look-when { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.look-when b { font-weight: 400; padding: 3px 7px; border: 1px solid currentColor; letter-spacing: .14em; }
+.look-when[data-when="now"] b { color: var(--phos); }
+.look-when[data-when="past"] b { color: #8fb4c9; }
+.look-when[data-when="future"] b { color: #e8c86a; }
+.look-when small { flex-basis: 100%; font-size: 11px; letter-spacing: .02em; text-transform: none; color: var(--faint); }
+.look-when button { background: none; border: 0; border-bottom: 1px solid rgba(95, 245, 138, .35); padding: 0; color: var(--phos); font: inherit; letter-spacing: inherit; text-transform: none; cursor: pointer; }
+.look-when button:hover, .look-when button:focus-visible { border-bottom-color: var(--phos); }
+.look-life { list-style: none; padding: 0; display: grid; gap: 4px; font-size: 11px; letter-spacing: .04em; color: #aab3aa; }
+.look-life span { display: inline-block; min-width: 92px; color: var(--faint); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
 
 
 @media (prefers-reduced-motion: reduce) {
