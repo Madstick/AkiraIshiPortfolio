@@ -450,7 +450,8 @@ OTHER = [
             "dessinées. Rien n'est peint à la main : les motifs naissent de la rencontre entre la symétrie naturelle et la "
             "précision du calcul, et chacun est différent. Les 200 pièces ont été choisies parmi les sorties de l'algorithme et "
             "mintées sur Base, une couche 2 d'Ethereum. Une galerie dédiée permet de toutes les parcourir.")],
-        links=[('live', ('Gallery', 'Galerie'), 'https://akiraishi.com/Jardin-Algorithmique')],
+        links=[('marketplace', ('Collect on Highlight', 'Collecter sur Highlight'), 'https://highlight.xyz/mint/base%3A0x1ff29F84fbb8C50837845d485aaFc70EF6858EC1'),
+               ('live', ('Gallery', 'Galerie'), 'https://akiraishi.com/Jardin-Algorithmique')],
         inscription=None,
         media=('img', 'images/projects/jardin-algorithmique.webp', 1188, 1200), still='images/projects/jardin-algorithmique.webp',
         extras=[],
