@@ -3,7 +3,7 @@
 
    To add a piece, append a line with its inscription id. `n` (the edition, "The Ossuary #n"), `height` (the block it
    was minted in) and `number` (the inscription number) are optional: the page asks ordinals.com for what is missing.
-   `holder` is the X handle of who holds it (without the @), or null when unknown: shown in its close-up, linked to x.com.
+   `holder` is the X handle of who first collected it (without the @), or null when unknown: shown in its close-up, linked to x.com.
    It can be changed here at any time, no build needed. Everything else (the face, the skull, the state it is in today)
    comes from the inscription itself (run node _build/build_ossuary.mjs after adding a piece). */
 window.OSSUARY_MINTED = [
@@ -20,4 +20,5 @@ window.OSSUARY_MINTED = [
     { id: 'f3a099350c3deb91720575b54030a632f9f26c1e6295c9cabde5f8a7fa1ec197i0', n: 11, height: 978221, number: 128105232, holder: null },
     { id: '723989005cd309ccd823842a55f7b6673ae4363d0b8ae71c6765e34f3b4ad4b7i0', n: 12, height: 978278, number: 128107024, holder: 'BudSnob' },
     { id: '40ba93cff940bcf703d9ec9b3ff49edefc2d5ed09386890ca69a1382299324adi0', n: 13, holder: 'leAkira_Ishi' },
+    { id: '12363a6c992b0348dc90c92990bc6de398696527dbee01c3e357d48b36e7f537i0', n: 14, holder: 'drifters_esc' },
 ];

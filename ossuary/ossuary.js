@@ -61,7 +61,7 @@
     const W = {
             taken: (n) => n + ' of ' + SLOTS + ' places taken', block: (h, est) => 'Bitcoin block ' + h.toLocaleString('en') + (est ? ' (estimated)' : ''),
             day: (d) => d < 1 ? 'Collected today' : 'Day ' + d + ' since it was collected', minted: 'Collected in block', number: 'Inscription',
-            link: 'See the inscription on ordinals.com', close: 'Close', prev: 'Previous', next: 'Next', holder: 'Held by', unknown: 'Unknown',
+            link: 'See the inscription on ordinals.com', close: 'Close', prev: 'Previous', next: 'Next', holder: 'First collected by', unknown: 'Unknown',
             missing: 'Not laid in the wall yet', place: (i) => 'Place ' + i, look: (n, s) => 'The Ossuary #' + n + ', ' + s + ': look closer',
             viewing: ' (in time)', now: 'Now', back: 'Back to now', play: 'Play the pile through time', pause: 'Pause',
             ago: (d) => d + ' ago', inn: (d) => 'in ' + d, units: [['minute', 'minutes'], ['hour', 'hours'], ['day', 'days'], ['month', 'months'], ['year', 'years']],
