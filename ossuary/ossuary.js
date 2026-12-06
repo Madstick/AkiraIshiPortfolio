@@ -949,75 +949,73 @@
     /* ---------- the sound of the crypt: off until the visitor asks for it ----------
        Browsers only let sound start from a click: it comes on with the button, or with the first click anywhere on the
        page. Turned off with the button, it stays off while the page is open (clicks no longer bring it back); after a reload,
-       a click turns it on again. It fades
-       out and pauses the moment the page is no longer in front (another tab, another app, the page left), and comes
-       back when it is.
-       The file (ossuary/crypt.mp3) is the original track's own MP3 frames from 1.85 s to 56.2 s, cut without re-encoding
-       anything. The loop is made here, once, when it loads: 2 s to 56 s, its last two seconds blended into its first
-       (equal power), 52 s that the Web Audio API then loops without a gap. An <audio> element if Web Audio is not there. */
+       a click turns it on again. It fades out and pauses the moment the page is no longer in front (another tab, another
+       app, the page left), and comes back when it is.
+       The file (ossuary/crypt-loop.mp3, made by _build/make_crypt_loop.py) is 54 s of the track at 15% of its level, its
+       first and last 2 s faded in and out. Two <audio> copies of it take turns, each starting 52 s after the other, so the
+       end of one fades into the start of the next. Plain audio elements, not the Web Audio API: the browser's own player
+       keeps large buffers, where Web Audio, rendering on a tight deadline beside the fog, the rain and the wall, crackled
+       now and then. Phones ignore an element's volume: the level is in the file, and the fades only smooth it on computers. */
     (function sound() {
         const btn = document.getElementById('sound-toggle'); if (!btn) return;
-        const SRC = '/ossuary/crypt.mp3', FROM = 1.848, A = 2, B = 56, XF = 2, VOL = 0.15;   // 15% of the file's own level
+        const SRC = '/ossuary/crypt-loop.mp3', PERIOD = 52, RISE = 1.4, FALL = 0.35;   // seconds
         let off = false;   // turned off by the visitor, for this page view only: after a reload, a click brings it back
         try { localStorage.removeItem('akira-ossuary-sound'); } catch (e) { /* (an older version kept it across visits) */ }
-        let on = false, ctx = null, gain = null, node = null, buf = null, loading = null, el = null;
+        let on = false, els = null, cur = 0, timer = 0, fader = 0, level = 0;
         const say = () => { btn.textContent = on ? 'Sound: on' : 'Sound: off'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
         btn.hidden = false; say();
-        // the loop, from the decoded cut: A..B of the track, the last XF seconds blended into the first
-        function loopOf(dec) {
-            const sr = dec.sampleRate, s0 = Math.round((A - FROM) * sr), X = Math.round(XF * sr);
-            const L = Math.min(Math.round((B - A) * sr), dec.length - s0), N = L - X;
-            const out = ctx.createBuffer(dec.numberOfChannels, N, sr);
-            for (let ch = 0; ch < dec.numberOfChannels; ch++) {
-                const inp = dec.getChannelData(ch), o = out.getChannelData(ch);
-                for (let i = 0; i < X; i++) { const t = i / X; o[i] = inp[s0 + i] * Math.sin(t * Math.PI / 2) + inp[s0 + N + i] * Math.cos(t * Math.PI / 2); }
-                o.set(inp.subarray(s0 + X, s0 + N), X);
-            }
-            return out;
+        const live = (el) => el.dataset.live === '1';
+        function make() {
+            els = [0, 1].map(() => { const el = new Audio(); el.preload = 'auto'; el.src = SRC; el.volume = 0; el.addEventListener('ended', () => { el.dataset.live = ''; }); return el; });
+            // the second copy is started and stopped at once, inside the click: phones then let it play later on its own
+            const p = els[1].play(); if (p && p.then) p.then(() => { if (!live(els[1])) { els[1].pause(); els[1].currentTime = 0; } }, () => { /* not allowed yet */ });
         }
-        function element() {
-            if (!el) { el = new Audio(SRC); el.loop = true; el.volume = VOL; }
+        function start(el) {
+            el.dataset.live = '1'; el.volume = level;
             const p = el.play(); if (p && p.catch) p.catch(() => { /* not allowed yet */ });
         }
-        async function play() {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) { element(); return; }
-            // 'playback': larger audio buffers. The default is tuned for games and calls (tiny buffers), and with the fog, the
-            // rain and the wall drawing at the same time it could run dry for an instant: crackles. A drone does not need the speed.
-            if (!ctx) { try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); } gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); }
-            if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* later */ } }
-            if (!buf) {
-                try {
-                    loading = loading || fetch(SRC).then((r) => r.arrayBuffer()).then((b) => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).then(loopOf);
-                    buf = await loading;
-                } catch (e) { element(); return; }
-            }
-            if (!on) return;   // turned off again while it loaded
-            if (!node) {
-                node = ctx.createBufferSource(); node.buffer = buf; node.loop = true;   // the whole buffer is the loop
-                node.connect(gain); node.start();
-            }
-            gain.gain.cancelScheduledValues(ctx.currentTime);
-            gain.gain.setTargetAtTime(VOL, ctx.currentTime, 0.7);   // it rises slowly
+        // the next copy starts as the current one reaches 52 s
+        function watch() {
+            clearTimeout(timer);
+            if (!on || document.hidden || !els) return;
+            const left = PERIOD - els[cur].currentTime;
+            if (left <= 0.03 || !live(els[cur])) { cur ^= 1; els[cur].currentTime = 0; start(els[cur]); timer = setTimeout(watch, 1000); return; }
+            timer = setTimeout(watch, Math.max(10, Math.min(1000, (left - 0.02) * 1000)));
         }
-        function hush(pause) {
-            if (el) { if (pause || !on) el.pause(); }
-            if (!ctx) return;
-            gain.gain.cancelScheduledValues(ctx.currentTime);
-            gain.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
-            setTimeout(() => { if ((!on || document.hidden) && ctx.state === 'running') ctx.suspend(); }, 900);
+        // the level, on computers: up slowly, down quickly, then paused
+        function fadeTo(target, secs, then) {
+            clearInterval(fader);
+            const from = level, t0 = performance.now();
+            fader = setInterval(() => {
+                const k = Math.min(1, (performance.now() - t0) / (secs * 1000));
+                level = from + (target - from) * k * k * (3 - 2 * k);
+                els.forEach((el) => { try { el.volume = level; } catch (e) { /* phones */ } });
+                if (k >= 1) { clearInterval(fader); if (then) then(); }
+            }, 30);
+        }
+        function play() {
+            if (!els) make();
+            if (!els.some(live)) { cur = 0; els[0].currentTime = 0; start(els[0]); }
+            else els.forEach((el) => { if (live(el)) start(el); });
+            watch();
+            fadeTo(1, RISE);
+        }
+        function hush() {
+            clearTimeout(timer);
+            if (!els) return;
+            fadeTo(0, FALL, () => { if (!on || document.hidden) els.forEach((el) => el.pause()); });
         }
         function set(v, byButton) {
             on = v; say();
             if (byButton) off = !v;
-            if (on && !document.hidden) play(); else hush(true);
+            if (on && !document.hidden) play(); else hush();
         }
         btn.addEventListener('click', (e) => { e.stopPropagation(); set(!on, true); });
         // the first click anywhere on the page turns it on (unless the visitor turned it off)
         document.addEventListener('click', (e) => { if (btn.contains(e.target)) return; if (!on && !off) set(true, false); }, true);   // (the button handles its own clicks)
         // only while the page is in front
-        document.addEventListener('visibilitychange', () => { if (document.hidden) hush(true); else if (on) { if (el && !ctx) element(); else play(); } });
-        window.addEventListener('pagehide', () => hush(true));
+        document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else if (on) play(); });
+        window.addEventListener('pagehide', () => { if (els) els.forEach((el) => el.pause()); });
     })();
 
 })();
