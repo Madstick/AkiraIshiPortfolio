@@ -33,7 +33,7 @@
     var first = {
         live: liveId ? 'https://ordinals.com/content/' + liveId : null,
         heavy: frame.getAttribute('data-heavy') === '1',
-        href: frame.getAttribute('data-href') || (liveId ? 'https://ordinals.com/inscription/' + liveId : ''),
+        href: frame.getAttribute('data-href') || (liveId ? 'https://ordinals.com/content/' + liveId : ''),
         name: title
     };
     var poolUrl = frame.getAttribute('data-pool'), poolN = +(frame.getAttribute('data-pool-n') || 0);
@@ -159,7 +159,7 @@
                 sc.onload = function () { res(window.OSSUARY_MINTED || []); }; sc.onerror = rej; document.head.appendChild(sc);
             }).then(function (list) {
                 return { heavy: false, items: list.map(function (m, i) {
-                    return { name: 'The Ossuary #' + (m.n || i + 1), href: 'https://ordinals.com/inscription/' + m.id, live: 'https://ordinals.com/content/' + m.id };
+                    return { name: 'The Ossuary #' + (m.n || i + 1), href: 'https://ordinals.com/content/' + m.id, live: 'https://ordinals.com/content/' + m.id };
                 }) };
             });
         } else poolP = fetch(poolUrl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });

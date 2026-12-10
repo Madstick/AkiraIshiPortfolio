@@ -205,9 +205,8 @@ WORKS = [
                ('marketplace', ('Collection on ord.net', 'Collection sur ord.net'), 'https://ord.net/collection/fourseasons'),
                ('marketplace', ('Secondary market, Ord Dropz', 'Marché secondaire, Ord Dropz'),
                 'https://ord-dropz.xyz/secondary/collections/fourseasons'),
-               ('inscription', ('Parent inscription', 'Inscription parente'), 'https://ordinals.com/inscription/80979178'),
-               ('inscription', ('Artist seal, its child', "Sceau d'artiste, son enfant"), 'https://ordinals.com/inscription/83979554')],
-        inscription=('80979178', 'https://ordinals.com/inscription/80979178'),
+               ('inscription', ('Artist seal, its child', "Sceau d'artiste, son enfant"), 'https://ordinals.com/content/7701f2e0b48e729f3bfbd37041f2b95ab9ffba8fbb41778cc0667b34c36d4a71i0')],
+        inscription=('80979178', 'https://ordinals.com/content/4d1850e5f97e2463193ee96e242802479e432c763f8f60cf26fc2e66e8614086i0'),
         media=('img', 'images/projects/4seasons_AkiraIshi75.gif', 1770, 1770), still='images/work/stills/four-seasons.webp',
         extras=[],
         alt=('Four Seasons: an animated mosaic of minimal shapes in blue, red, yellow and black',
@@ -238,10 +237,9 @@ WORKS = [
                ('marketplace', ('Secondary market, Ord Dropz', 'Marché secondaire, Ord Dropz'),
                 'https://ord-dropz.xyz/secondary/collections/technosignatures'),
                ('live', ('3D viewer', 'Visualiseur 3D'), 'https://technosignatures.xyz/3d-viewer/3dviewer.html'),
-               ('inscription', ('Main code', 'Code principal'), 'https://ordinals.com/inscription/85153943'),
-               ('inscription', ('Collection', 'Collection'), 'https://ordinals.com/inscription/85158696'),
+               ('inscription', ('Pioneers inscription', 'Inscription Pioneers'), 'https://ordinals.com/content/3b20bd055da624fe47450b523c7cf08b10b8fa5e2a30789e569ae6162e9cc7b8i0'),
                ('article', ('Artist spotlight, Gamma', "Portrait d'artiste, Gamma"), 'https://blog.gamma.io/partner-artist-spotlight-akira-ishi')],
-        inscription=('85158696', 'https://ordinals.com/inscription/85158696'),
+        inscription=('85158696', 'https://ordinals.com/content/b6f24d7a2cf57fd35c11e26bcaa92e545521224508cd5c11aa7c5497d6f00b8ai0'),
         media=('img', 'images/projects/Technosignatures2.webp', 850, 850), still='images/projects/Technosignatures2.webp',
         extras=[('images/projects/technosignatures-website.webp', 909, 977,
                  ('The Technosignatures website', 'Le site de Technosignatures'), 'https://technosignatures.xyz/'),
@@ -275,11 +273,9 @@ WORKS = [
              'Ethereum. The Ethereum side is still a work in progress.',
              "Beaties sortira en deux éditions simultanées : sur Bitcoin, avec 200 enfants issus d'une inscription parente, "
              "et sur Ethereum. Le côté Ethereum est encore en cours de développement.")],
-        links=[('live', ('Website', 'Site web'), 'https://beaties.xyz'),
-               ('inscription', ('Parent inscription', 'Inscription parente'),
-                'https://ordinals.com/inscription/c08fc18bd7bf9d7045e1c9272739bee611efe9197fafbb2ac09171320899dfc5i0')],
+        links=[('live', ('Website', 'Site web'), 'https://beaties.xyz')],
         inscription=('c08fc18bd7bf9d7045e1c9272739bee611efe9197fafbb2ac09171320899dfc5i0',
-                     'https://ordinals.com/inscription/c08fc18bd7bf9d7045e1c9272739bee611efe9197fafbb2ac09171320899dfc5i0'),
+                     'https://ordinals.com/content/c08fc18bd7bf9d7045e1c9272739bee611efe9197fafbb2ac09171320899dfc5i0'),
         media=('img', 'images/projects/beaties.webp', 850, 850), still='images/projects/beaties.webp',
         extras=[],
         alt=('Beaties: a pastel 90s handheld console with nine small faces on its screen',
@@ -346,11 +342,10 @@ WORKS = [
             "loupe, changer et verrouiller la police (seules des polices inscrites sont utilisées) et régler l'activité à la main "
             "pour voir les différents états. Il existe deux versions : celle des Ordinals lit le temps entre les blocs et "
             "l'activité du réseau, et une version en temps réel réagit directement à la chaîne.")],
-        links=[('live', ('Live version', 'Version en direct'), 'https://akiraishi.com/Connecting.html'),
+        links=[('live', ('Live version, not onchain: real Bitcoin data, to the second', 'Version en direct, hors chaîne : vraies données Bitcoin, à la seconde'), 'https://akiraishi.com/Connecting.html'),
                ('marketplace', ('Marketplace', 'Marketplace'),
-                'https://gamma.io/ordinals/prints/5addbcf2beb3f10a0d0c263585d65041d770bd4c9ddd3a18bd6050479b8f73a9i0'),
-               ('inscription', ('Inscription', 'Inscription'), 'https://ordinals.com/inscription/114964852')],
-        inscription=('114964852', 'https://ordinals.com/inscription/114964852'),
+                'https://gamma.io/ordinals/prints/5addbcf2beb3f10a0d0c263585d65041d770bd4c9ddd3a18bd6050479b8f73a9i0')],
+        inscription=('114964852', 'https://ordinals.com/content/5addbcf2beb3f10a0d0c263585d65041d770bd4c9ddd3a18bd6050479b8f73a9i0'),
         media=('video', 'images/projects/connecting.webm', 434, 450), still='images/work/stills/connecting.webp',
         extras=[],
         alt=('Connecting: a living cloud of particles linked together, pulsing with the Bitcoin blockchain',
@@ -374,8 +369,8 @@ WORKS = [
             "elles abandonnent vite quand ça redescend. La pièce ne juge aucune de ces humeurs. Elle demande ce qu'est une foule, "
             "et pourquoi en faire partie est si agréable tant que la ligne monte, et si solitaire quand elle tombe. La ligne "
             "continue de bouger, et l'œuvre reste sur Bitcoin.")],
-        links=[('inscription', ('Inscription', 'Inscription'), 'https://ordinals.com/inscription/90186667')],
-        inscription=('90186667', 'https://ordinals.com/inscription/90186667'),
+        links=[],
+        inscription=('90186667', 'https://ordinals.com/content/ce22bc157da20ef73a2522e33c8939565211f265f33d2e764c8ff32f93bbfc28i0'),
         media=('video', 'images/projects/navigating.webm', 374, 374), still='images/work/stills/navigating-the-trenches.webp',
         extras=[],
         alt=('Navigating the Trenches: an animated line chart with speech bubbles reacting to its ups and downs',
@@ -418,11 +413,10 @@ WORKS = [
             "exactement quand viendra l'heure.")],
         links=[('live', ('The ossuary: every piece collected, as it is now', "L'ossuaire : chaque pièce frappée, telle qu'elle est"),
                 'https://akiraishi.com/Ossuary'),
-               ('marketplace', ('Marketplace', 'Marketplace'), 'https://ord-dropz.xyz/marketplace/listing_1793486870975'),
-               ('inscription', ('Parent inscription', 'Inscription parente'),
-                'https://ordinals.com/inscription/ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0')],
+               ('marketplace', ('Marketplace', 'Marketplace'), 'https://ord-dropz.xyz/marketplace/listing_1793486870975')],
+
         inscription=('ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0',
-                     'https://ordinals.com/inscription/ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0'),
+                     'https://ordinals.com/content/ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0'),
         media=('video', 'images/projects/ossuary.webm', 480, 600), still='images/projects/ossuary.webp',
         extras=[],
         alt=('The Ossuary: a human face drawn in green falling code, slowly losing its flesh until only a skull remains',
@@ -714,6 +708,11 @@ SEED = {
     'technosignatures': ('Seeded by its own inscription ID, with the sat it sits on playing its part: each piece is one of a kind.', ''),
     'the-ossuary': ('Seeded by its own inscription ID: the face, the skull and the hour it dies. Nobody chose them, not even the artist.', ''),
 }
+
+# The works whose live link is their parent inscription: one link, named 'Live parent'. None: the live piece above is
+# the parent itself; otherwise the parent's id (The Ossuary runs #3 at the top, but links to its parent)
+LIVE_PARENT = {'four-seasons': None, 'technosignatures': None, 'beaties': None, 'connecting': None, 'navigating-the-trenches': None,
+               'the-ossuary': 'ae0af2358c4ece4cdedd703a2348dd92cfb1ea8568def2c41a2e85dfcf1457c4i0'}
 
 # Where a work runs live, linked from its page: the inscription's own page on Bitcoin, or the generator
 LIVE_LINK = {

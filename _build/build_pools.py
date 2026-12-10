@@ -28,7 +28,7 @@ def ipfs(uri):
 
 def ordinals(ids, label):
     n = len(ids)
-    return [dict(name='%s · %d of %d' % (label, i + 1, n), href='%s/inscription/%s' % (ORD, x), live='%s/content/%s' % (ORD, x))
+    return [dict(name='%s · %d of %d' % (label, i + 1, n), href='%s/content/%s' % (ORD, x), live='%s/content/%s' % (ORD, x))
             for i, x in enumerate(ids)]
 
 

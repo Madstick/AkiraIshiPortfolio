@@ -464,7 +464,7 @@ def pool_of(w):
 def own_link(w):
     """Where the picture at the top leads: the piece running live, its inscription, or its own page."""
     if w['slug'] in C.LIVE:
-        return 'https://ordinals.com/inscription/' + C.LIVE[w['slug']][0]
+        return 'https://ordinals.com/content/' + C.LIVE[w['slug']][0]
     for kind, _, url in w['links']:
         if kind in ('live', 'marketplace'):
             return url
@@ -498,12 +498,13 @@ def build_piece(group, i, w):
     kinds = {'live': ('Live', 'En direct'), 'marketplace': ('Marketplace', 'Marketplace'),
              'inscription': ('Inscription', 'Inscription'), 'article': ('Article', 'Article')}
     all_links = list(w['links'])
-    live_url = ('https://ordinals.com/content/' + C.LIVE[w['slug']][0]) if w['slug'] in C.LIVE else None
+    live_url = ('https://ordinals.com/content/' + (C.LIVE_PARENT.get(w['slug']) or C.LIVE[w['slug']][0])) if w['slug'] in C.LIVE else None   # (the piece itself, running)
     if w['slug'] in C.LIVE_LINK:
         lab, live_url = C.LIVE_LINK[w['slug']]
         all_links.insert(0, ('live', (lab, lab), live_url))
     elif live_url and not any(u == live_url for _, _, u in all_links):
-        all_links.insert(0, ('live', ('Live version, on Bitcoin', 'Version en direct, sur Bitcoin'), live_url))
+        lab = ('Live parent, on Bitcoin', 'Parent en direct, sur Bitcoin') if w['slug'] in C.LIVE_PARENT else ('Live version, on Bitcoin', 'Version en direct, sur Bitcoin')
+        all_links.insert(0, ('live', lab, live_url))
     links = ''.join('<a href="%s"%s><span>%s</span><span class="k">%s</span></a>' % (
         url, '' if url.startswith('https://akiraishi.com') else ' target="_blank" rel="noopener"', bi(lab), bi(kinds[kind]))
         for kind, lab, url in all_links)
