@@ -669,9 +669,9 @@ for _w in WORKS + OTHER:
 # ---------------------------------------------------------------- news (home page, newest first)
 # (date shown, title, short text, link)
 NEWS = [
-    ('Dec 2026', 'Ledger Drain Tracker',
-     'A free tool following the Ordinals swept in the December 2026 Ledger Taproot drains: search by collection, '
-     'inscription or address, and see what was taken from where.', '/Ledger-Drain-Tracker'),
+    ('Dec 2026', 'Taproot Drain Tracker',
+     'A free tool following the Ordinals swept in the December 2026 Taproot (bc1p) drains: search by collection, '
+     'inscription or address, and see what was taken from where.', '/Taproot-Drain-Tracker'),
     ('Nov 2026', 'The crypt is open',
      'Every piece of The Ossuary collected now lies in one pile of bones, each shown as it is today on the Bitcoin '
      'block clock. Drag through time to watch the whole pile rot.', '/Ossuary'),
