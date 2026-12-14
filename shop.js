@@ -87,7 +87,7 @@
 
     // The Worker's address, e.g. 'https://still-life-code-orders.<you>.workers.dev'.
     // Empty hides the order controls.
-    const ORDER_API = 'https://still-life-code-orders.leakiraishi.workers.dev';
+    const ORDER_API = '';   // the order Worker is off for now (was https://still-life-code-orders.leakiraishi.workers.dev)
 
     const GENERATOR = 'still-life-code.html';
 
