@@ -256,7 +256,21 @@ renderAll();
     if(/^text\/plain|json/.test(ct)&&(j.content_length||0)<4000){const t=await (await fetch(src)).text();th.innerHTML='<pre>'+esc(t.slice(0,400))+'</pre>';return}
     th.innerHTML='<span class="ty">'+esc((ct.split(';')[0].split('/')[1]||ct||'unknown').replace('+xml',''))+'</span>';live(c,th)}
   function live(c,th){if(c.querySelector('.live'))return;const b=document.createElement('button');b.className='btn sm live';b.textContent='Load live';
-    b.onclick=e=>{e.preventDefault();e.stopPropagation();th.innerHTML='<iframe loading="lazy" sandbox="allow-scripts" src="'+O+'/preview/'+c.dataset.id+'"></iframe>';b.remove()};c.appendChild(b)}
+    b.onclick=async e=>{e.preventDefault();e.stopPropagation();b.disabled=true;b.textContent='Loading…';
+      const id=c.dataset.id,f=document.createElement('iframe');
+      f.setAttribute('sandbox','allow-scripts');f.setAttribute('tabindex','-1');f.setAttribute('aria-hidden','true');f.setAttribute('allow','');f.setAttribute('referrerpolicy','no-referrer');
+      try{const j=await getInfo(id);
+        if(/html/.test(j.content_type||'')){f.srcdoc=quiet(await (await fetch(O+'/content/'+id)).text(),id)}else f.src=O+'/preview/'+id}
+      catch(err){f.src=O+'/preview/'+id}
+      th.replaceChildren(f);b.remove()};c.appendChild(b)}
+  /* a live piece, silenced: its console and errors go nowhere, it reaches the chain through ordinals.com, and it still
+     finds its own id where pieces look for it (the address). It cannot be clicked or focused here: the tile is the link. */
+  function quiet(html,id){
+    const head='<base href="'+O+'/content/'+id+'"><script>(function(){var n=function(){};["log","info","warn","error","debug","trace","table","dir","group","groupCollapsed","groupEnd","time","timeEnd","timeLog","count","assert"].forEach(function(k){try{console[k]=n}catch(e){}});'+
+      'addEventListener("error",function(e){e.preventDefault();e.stopImmediatePropagation()},true);addEventListener("unhandledrejection",function(e){e.preventDefault()});})()<\/script>';
+    const P=JSON.stringify('/content/'+id),HREF=JSON.stringify(O+'/content/'+id);
+    html=html.replace(/\b(?:window\.|document\.|self\.)?location\.pathname\b(?!\s*=[^=])/g,P).replace(/\b(?:window\.|document\.|self\.)?location\.href\b(?!\s*=[^=])/g,HREF);
+    const m=html.match(/<head[^>]*>/i);return m?html.replace(m[0],m[0]+head):head+html}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);q.push(e.target);pump()}}),{rootMargin:'300px'});
   const scan=()=>document.querySelectorAll('.cell[data-id]:not([data-seen])').forEach(c=>{c.dataset.seen=1;io.observe(c)});
   new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
