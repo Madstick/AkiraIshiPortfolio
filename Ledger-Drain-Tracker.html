@@ -1,6 +1,28 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ledger Drain Tracker: swept Ordinals</title>
+<meta name="description" content="Track the Ordinals swept in the December 2026 Ledger Taproot (bc1p) drains: 14,892 inscriptions across 318 collections, 325 drained addresses and the attacker wallets. Search by collection, inscription or address.">
+<link rel="canonical" href="https://akiraishi.com/Ledger-Drain-Tracker">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/images/favicon-ai.ico" sizes="any">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akira Ishi">
+<meta property="og:title" content="Ledger Drain Tracker: swept Ordinals">
+<meta property="og:description" content="Track the Ordinals swept in the December 2026 Ledger Taproot (bc1p) drains: 14,892 inscriptions across 318 collections, 325 drained addresses and the attacker wallets. Search by collection, inscription or address.">
+<meta property="og:url" content="https://akiraishi.com/Ledger-Drain-Tracker">
+<meta property="og:image" content="https://akiraishi.com/images/og/ledger-drain-tracker.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ledger Drain Tracker: 14,892 inscriptions, 318 collections, 325 drained addresses, 5.478 BTC swept">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@leAkira_Ishi">
+<meta name="twitter:creator" content="@leAkira_Ishi">
+<meta name="twitter:title" content="Ledger Drain Tracker: swept Ordinals">
+<meta name="twitter:description" content="Track the Ordinals swept in the December 2026 Ledger Taproot (bc1p) drains: 14,892 inscriptions across 318 collections, 325 drained addresses and the attacker wallets. Search by collection, inscription or address.">
+<meta name="twitter:image" content="https://akiraishi.com/images/og/ledger-drain-tracker.jpg">
+<meta name="twitter:image:alt" content="Ledger Drain Tracker: 14,892 inscriptions, 318 collections, 325 drained addresses, 5.478 BTC swept">
+<meta name="theme-color" content="#090b10">
 <style>
 :root{--bg:#090b10;--s1:#10131a;--s2:#151922;--s3:#1b202b;--line:#222836;--line2:#2c3344;--txt:#e9ecf2;--mut:#8b94a7;--dim:#5d6578;--acc:#f7931a;--acc2:#ffb54d;--red:#ff6159;--green:#3ecf8e;--r:14px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -69,6 +91,14 @@ a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
 .cell:hover{border-color:var(--line2)}
 .cell iframe{width:100%;aspect-ratio:1;border:0;display:block;background:#05060a;pointer-events:none}
 .cell a{display:block;padding:5px 8px;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell a.pv{padding:0;cursor:pointer}
+.cell{position:relative}
+.cell .th{aspect-ratio:1;background:#05060a;display:grid;place-items:center;overflow:hidden;position:relative}
+.cell .th img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
+.cell .th iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.cell .th .ty{color:var(--dim);font:600 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:6px}
+.cell .th pre{margin:0;padding:8px;width:100%;height:100%;box-sizing:border-box;color:var(--mut);font:10px/1.35 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;overflow:hidden;text-align:left}
+.cell .live{position:absolute;left:50%;top:calc(50% + 12px);transform:translateX(-50%);font-size:11px;padding:4px 9px}
 table{width:100%;border-collapse:collapse}
 th{position:sticky;top:0;background:var(--s2);color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
 td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -165,7 +195,7 @@ function header(){const d=fmtDate(D.date);$('dateTxt').textContent=d;$('dateFoot
 function kpis(){const L=live();const m=L.filter(i=>i[2].length).length;const hit=new Set(L.flatMap(i=>i[2])).size;const btc=V.reduce((s,r)=>s+r[1],0)/1e8;const d=fmtDate(D.date);
 $('kpis').innerHTML=[[L.length.toLocaleString(),`Inscriptions held by attacker wallets on ${d}`],[m.toLocaleString(),'Matched to a known collection'],[hit,`Collections affected, of ${C.length}`],[V.length,'Drained bc1p addresses'],[btc.toFixed(3)+' BTC','Bitcoin swept from those addresses']].map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
 $('tcCol').textContent=hit;$('tcIns').textContent=L.length.toLocaleString();$('tcUnk').textContent=new Set(L.flatMap(i=>i[3])).size}
-function grid(ids){const max=120;return `<div class="bar" style="margin:0"><button class="btn sm" data-copy="${ids.join('\n')}" data-msg="${ids.length} IDs copied">Copy ${ids.length} inscription IDs</button>${ids.length>max?`<span class="meta" style="margin:0">Showing the first ${max} previews</span>`:''}</div><div class="grid">`+ids.slice(0,max).map(id=>`<div class="cell"><iframe loading="lazy" sandbox="allow-scripts" src="https://ordinals.com/preview/${id}"></iframe><a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,8)}…${id.slice(-4)}</a></div>`).join('')+'</div>'}
+function grid(ids){const max=120;return `<div class="bar" style="margin:0"><button class="btn sm" data-copy="${ids.join('\n')}" data-msg="${ids.length} IDs copied">Copy ${ids.length} inscription IDs</button><span class="meta" style="margin:0">${ids.length>max?`Showing the first ${max} previews. `:''}Inscriptions load from ordinals.com and might take some time to appear.</span></div><div class="grid">`+ids.slice(0,max).map(id=>`<div class="cell" data-id="${id}"><a class="pv" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><div class="th"><span class="ty">…</span></div></a><a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,8)}…${id.slice(-4)}</a></div>`).join('')+'</div>'}
 // collections
 let open=-1;
 function renderCols(){const q=$('qc').value.trim().toLowerCase();const L=live();const cnt=new Map(),ids=new Map();
@@ -211,4 +241,24 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{typ
 function renderAll(){header();kpis();renderCols();renderUnk();renderIns();renderV()}
 renderAll();
 
+
+/* light previews: images are shown as pictures, short text as text; anything else (HTML, 3D, audio, video…) only runs
+   when asked, so heavy pieces never load by themselves. The type comes from ordinals.com/r/inscription (one small request). */
+(function(){
+  const O='https://ordinals.com',info=new Map(),q=[];let busy=0;
+  const getInfo=id=>info.get(id)||(info.set(id,(async()=>{let j=await (await fetch(O+'/r/inscription/'+id)).json();
+    if(!j.content_type&&j.delegate){const d=await (await fetch(O+'/r/inscription/'+j.delegate)).json();j={...j,content_type:d.content_type,content_length:d.content_length}}return j})()),info.get(id));
+  const pump=()=>{while(busy<6&&q.length){const c=q.shift();busy++;fill(c).catch(()=>{const t=c.querySelector('.th');if(t)t.innerHTML='<span class="ty">no preview</span>'}).finally(()=>{busy--;pump()})}};
+  async function fill(c){
+    const id=c.dataset.id,th=c.querySelector('.th'),j=await getInfo(id),ct=(j.content_type||'').toLowerCase(),src=O+'/content/'+id;
+    if(/^image\//.test(ct)){const im=new Image();im.alt='';im.loading='lazy';im.decoding='async';im.src=src;
+      im.onerror=()=>{th.innerHTML='<span class="ty">'+esc(ct.split(';')[0])+'</span>';live(c,th)};th.replaceChildren(im);return}
+    if(/^text\/plain|json/.test(ct)&&(j.content_length||0)<4000){const t=await (await fetch(src)).text();th.innerHTML='<pre>'+esc(t.slice(0,400))+'</pre>';return}
+    th.innerHTML='<span class="ty">'+esc((ct.split(';')[0].split('/')[1]||ct||'unknown').replace('+xml',''))+'</span>';live(c,th)}
+  function live(c,th){if(c.querySelector('.live'))return;const b=document.createElement('button');b.className='btn sm live';b.textContent='Load live';
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();th.innerHTML='<iframe loading="lazy" sandbox="allow-scripts" src="'+O+'/preview/'+c.dataset.id+'"></iframe>';b.remove()};c.appendChild(b)}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);q.push(e.target);pump()}}),{rootMargin:'300px'});
+  const scan=()=>document.querySelectorAll('.cell[data-id]:not([data-seen])').forEach(c=>{c.dataset.seen=1;io.observe(c)});
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
 </script></body></html>
