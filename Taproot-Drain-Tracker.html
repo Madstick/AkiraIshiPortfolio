@@ -79,6 +79,8 @@ a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 160px 64px;align-items:center;gap:14px;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
 .row:last-child{border-bottom:0}.row:hover{background:var(--s2)}
 .row .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.pthumb{flex:0 0 48px;width:48px;border-radius:8px;overflow:hidden}
+.pthumb .th{display:grid}.pthumb .ty{font-size:8px;padding:2px;letter-spacing:.04em}.pthumb .live,.pthumb pre{display:none}
 .row .nm span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .badge{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;flex:none}
 .x{color:var(--dim);font-size:12px;flex:none}
@@ -177,7 +179,7 @@ tr.div td{padding:14px;color:var(--mut);font-size:12.5px;background:var(--s2);bo
 <span class="pill"><span class="dot"></span>Data as of <b id="dateTxt"></b></span>
 </header>
 
-<p class="intro"><b>On-chain analysis, may contain errors.</b> Inscriptions held by the receiving wallets traced from the December 2026 Taproot (bc1p) drains, matched against <a href="https://github.com/ord-net/ordinals-collections" target="_blank" rel="noopener">ord-net/ordinals-collections</a> by parent/child and gallery membership. Receiving address list from <a href="https://x.com/whitterss" target="_blank" rel="noopener"><b>@whitterss</b></a> on X. Chain data from ordinals.com and mempool.space. Everything is stored in this file; previews load from ordinals.com only when you open a collection.</p>
+<p class="intro"><b>On-chain analysis, may contain errors.</b> Inscriptions held by the receiving wallets traced from the December 2026 Taproot (bc1p) drains, matched against <a href="https://github.com/ord-net/ordinals-collections" target="_blank" rel="noopener">ord-net/ordinals-collections</a> by parent/child and gallery membership. Receiving address list from <a href="https://x.com/whitterss" target="_blank" rel="noopener"><b>@whitterss</b></a> on X. Chain data from ordinals.com and mempool.space.</p>
 
 <section class="kpis" id="kpis"></section>
 
@@ -205,11 +207,13 @@ tr.div td{padding:14px;color:var(--mut);font-size:12.5px;background:var(--s2);bo
 <section id="t-ins" class="hide">
 <div class="bar">
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qi" placeholder="Paste an inscription ID, or type a collection name…" autocomplete="off"></label>
+<div class="seg"><button id="iG" class="on">Gallery</button><button id="iT">Table</button></div>
 <button class="btn" id="cpIns">Copy shown IDs</button>
 </div>
 <div class="meta" id="insStats"></div>
-<div class="panel"><table><thead><tr><th>Inscription</th><th>Collection</th><th>Held by</th></tr></thead><tbody id="insBody"></tbody></table></div>
-<div class="pager"><button class="btn sm" id="pp">‹ Prev</button><span id="pgi"></span><button class="btn sm" id="pn">Next ›</button></div>
+<div id="insGal" class="detail hide" style="padding:0"></div>
+<div class="panel" id="insTbl"><table><thead><tr><th>Inscription</th><th>Collection</th><th>Held by</th></tr></thead><tbody id="insBody"></tbody></table></div>
+<div class="pager" id="insPg"><button class="btn sm" id="pp">‹ Prev</button><span id="pgi"></span><button class="btn sm" id="pn">Next ›</button></div>
 </section>
 
 <section id="t-adr" class="hide">
@@ -269,14 +273,17 @@ $('qc').oninput=renderCols;$('onlyHit').onchange=renderCols;
 // other parents
 let openU=-1;function renderUnk(){const L=live();const g=new Map();for(const it of L)for(const u of it[3])(g.get(u)||g.set(u,[]).get(u)).push(it[0]);
 const rows=[...g.entries()].sort((a,b)=>b[1].length-a[1].length);const mx=Math.max(1,...rows.map(r=>r[1].length));
-$('unkList').innerHTML=rows.map(([u,ids])=>`<div class="row${openU===u?' open':''}" data-u="${u}"><div class="nm"><span class="chev">${ICO.chev}</span><span class="t mono" style="font-size:12.5px;font-weight:400">${U[u].slice(0,18)}…${U[u].slice(-6)}</span><a class="x" href="https://ordinals.com/inscription/${U[u]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">view parent ↗</a></div><div class="meter"><b style="width:${Math.max(3,ids.length/mx*100)}%"></b></div><div class="cnt h">${ids.length}</div></div>`+(openU===u?`<div class="detail">${grid(ids)}</div>`:'')).join('')||'<div class="row"><span class="meta">None</span></div>'}
+$('unkList').innerHTML=rows.map(([u,ids])=>`<div class="row${openU===u?' open':''}" data-u="${u}"><div class="nm"><span class="chev">${ICO.chev}</span><span class="cell pthumb" data-id="${U[u]}" data-alt="${ids.slice(0,3).join(' ')}"><span class="th"><span class="ty">…</span></span></span><span class="t mono" style="font-size:12.5px;font-weight:400">${U[u].slice(0,18)}…${U[u].slice(-6)}</span><a class="x" href="https://ordinals.com/inscription/${U[u]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">view parent ↗</a></div><div class="meter"><b style="width:${Math.max(3,ids.length/mx*100)}%"></b></div><div class="cnt h">${ids.length}</div></div>`+(openU===u?`<div class="detail">${grid(ids)}</div>`:'')).join('')||'<div class="row"><span class="meta">None</span></div>'}
 $('unkList').onclick=e=>{const r=e.target.closest('.row[data-u]');if(!r)return;const u=+r.dataset.u;openU=openU===u?-1:u;renderUnk()};
 // inscriptions
 let pg=0;const PS=100;const insRows=()=>{const q=$('qi').value.trim().toLowerCase();return live().filter(it=>!q||it[0].includes(q)||it[2].some(ci=>C[ci][0].toLowerCase().includes(q)))};
 function renderIns(){const R=insRows();const pages=Math.max(1,Math.ceil(R.length/PS));pg=Math.min(pg,pages-1);const q=$('qi').value.trim();
 $('insStats').innerHTML=q?(R.length?`<span style="color:var(--red)">${R.length} match(es)</span>: found among the swept inscriptions.`:'<span style="color:var(--green)">Not found</span> among the swept inscriptions.'):`${R.length.toLocaleString()} inscriptions · as of ${fmtDate(D.date)}`;
 $('insBody').innerHTML=R.slice(pg*PS,pg*PS+PS).map(it=>`<tr><td class="addr mono"><a href="https://ordinals.com/inscription/${it[0]}" target="_blank" rel="noopener">${it[0]}</a></td><td>${it[2].length?it[2].map(ci=>esc(C[ci][0])).join(', '):(it[3].length?'<span class="src t">other parent</span>':'<span class="src t">—</span>')}</td><td class="mono" style="font-size:12.5px"><a href="https://mempool.space/address/${H[it[1]]}" target="_blank" rel="noopener">${short(H[it[1]])}</a></td></tr>`).join('');
-$('pgi').textContent=`Page ${pg+1} of ${pages}`}
+$('pgi').textContent=`Page ${pg+1} of ${pages}`;
+const gv=iMode==='g';$('iT').classList.toggle('on',!gv);$('iG').classList.toggle('on',gv);$('insTbl').classList.toggle('hide',gv);$('insPg').classList.toggle('hide',gv);$('insGal').classList.toggle('hide',!gv);
+if(gv)$('insGal').innerHTML=R.length?grid(R.map(it=>it[0])):''}
+let iMode='g';$('iT').onclick=()=>{iMode='t';renderIns()};$('iG').onclick=()=>{iMode='g';renderIns()};
 $('qi').oninput=()=>{pg=0;renderIns()};$('pp').onclick=()=>{pg=Math.max(0,pg-1);renderIns()};$('pn').onclick=()=>{pg++;renderIns()};
 $('cpIns').onclick=()=>{const R=insRows();copy(R.map(i=>i[0]).join('\n'),R.length+' IDs copied')};
 // addresses
@@ -338,6 +345,8 @@ renderAll();
     const j=await getInfo(id),ct=(j.content_type||'').toLowerCase(),src=O+'/content/'+id;
     if(/^image\//.test(ct)){const im=new Image();im.alt='';im.loading='lazy';im.decoding='async';im.src=src;
       im.onerror=()=>{th.innerHTML='<span class="ty">'+esc(ct.split(';')[0])+'</span>';live(c,th)};th.replaceChildren(im);return}
+    // a parent that shows no picture: one of its children instead (the Other parents rows)
+    if(c.dataset.alt){const a=c.dataset.alt.split(' ').filter(Boolean),n=a.shift();c.dataset.alt=a.join(' ');if(n){c.dataset.id=n;return fill(c)}}
     if(/^text\/plain|json/.test(ct)&&(j.content_length||0)<4000){const t=await (await fetch(src)).text();th.innerHTML='<pre>'+esc(t.slice(0,400))+'</pre>';return}
     th.innerHTML='<span class="ty">'+esc((ct.split(';')[0].split('/')[1]||ct||'unknown').replace('+xml',''))+'</span>';live(c,th)}
   function live(c,th){if(c.querySelector('.live'))return;const b=document.createElement('button');b.className='btn sm live';b.textContent='Load live';
