@@ -307,8 +307,11 @@ let vMode='v',vShown=[];
 /* the ordinals of each address: taken from a drained one (traced on-chain, D.VI), or held by a receiving wallet */
 const VI=D.VI||[],vIdx=new Map(V.map((r,i)=>[r[0],i])),byHolder=new Map();
 I.forEach(it=>{const a=H[it[1]];if(!byHolder.has(a))byHolder.set(a,[]);byHolder.get(a).push(it[0])});
-const insOfV=r=>(VI[vIdx.get(r[0])]||[]).map(k=>I[k][0]),insOfA=a=>byHolder.get(a)||[];
-const cellH=id=>`<div class="cell" data-id="${id}"><a class="pv" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><div class="th"><span class="ty">…</span></div></a><a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,6)}…${id.slice(-3)}</a></div>`;
+const FEEBY=new Map();for(const f of (D.FEE||[]))if(f[2])(FEEBY.get(f[2])||FEEBY.set(f[2],[]).get(f[2])).push(f[0]);
+/* drained wallets known only from ordinal.org's fee data: shown after ours, without sweep details */
+const XV=[...FEEBY.keys()].filter(a=>!vIdx.has(a)).map(a=>[a,null,null,0,'','','']);
+const insOfV=r=>[...(FEEBY.get(r[0])||[]),...(VI[vIdx.get(r[0])]||[]).map(k=>I[k][0])],insOfA=a=>byHolder.get(a)||[];
+const cellH=id=>`<div class="cell" data-id="${id}"><a class="pv" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><div class="th"><span class="ty">…</span></div></a>${POOL.has(id)?`<span class="pool" title="Burned as fee, mined by ${esc(POOL.get(id))}">${esc(POOL.get(id))}</span>`:''}<a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,6)}…${id.slice(-3)}</a></div>`;
 const GSETS=new Map();let gsN=0;
 const divider=cols=>`<tr class="div"><td colspan="${cols}">No ordinals to show for the addresses below: their small UTXOs held runes or dust, or the inscriptions were already sold or moved on.</td></tr>`;
 function strip(ids,addr,how,cols){if(!ids.length)return '';const k='g'+(gsN++);GSETS.set(k,{ids,title:how+' '+short(addr)});
@@ -328,11 +331,11 @@ $('galV').onclick=()=>{const ids=vMode==='v'?vShown.flatMap(insOfV):vShown.flatM
 function renderV(){const q=$('qv').value.trim().toLowerCase();const d=fmtDate(D.date);
 const insBy=new Map();for(const it of I)insBy.set(H[it[1]],(insBy.get(H[it[1]])||0)+1);const swBy=new Map();for(const r of V)swBy.set(r[6],(swBy.get(r[6])||0)+1);
 $('mV').classList.toggle('on',vMode==='v');$('mA').classList.toggle('on',vMode==='a');$('attNote').classList.toggle('hide',vMode!=='a');
-if(vMode==='v'){vShown=V.filter(r=>r[0].includes(q));vShown=[...vShown.filter(r=>insOfV(r).length),...vShown.filter(r=>!insOfV(r).length)];
+if(vMode==='v'){vShown=[...V,...XV].filter(r=>r[0].includes(q));vShown=[...vShown.filter(r=>insOfV(r).length),...vShown.filter(r=>!insOfV(r).length)];
 $('vicHead').innerHTML='<tr><th style="width:44px">#</th><th>Drained address</th><th style="text-align:right">Swept (BTC)</th><th style="text-align:right">Small UTXOs</th><th style="text-align:right">First sweep (UTC)</th><th></th></tr>';
 $('vicStats').textContent=`As of ${d} · ${vShown.length} drained addresses · ${(vShown.reduce((s,r)=>s+r[1],0)/1e8).toFixed(4)} BTC swept`;
 let firstNone=vShown.findIndex(r=>!insOfV(r).length);
-$('vicBody').innerHTML=vShown.map((r,i)=>{const ids=insOfV(r);return (i===firstNone?divider(6):'')+`<tr class="${ids.length?'has':''}"><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}</td><td class="n" data-l="Swept">${(r[1]/1e8).toFixed(8)} BTC</td><td class="n" data-l="Small UTXOs">${r[2]}</td><td class="n" data-l="First sweep">${r[4].replace('T',' ')}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="https://mempool.space/tx/${r[5]}" target="_blank" rel="noopener" title="View sweep transaction">${ICO.ext}</a></td></tr>`+strip(ids,r[0],'Drained from',6)}).join('')}
+$('vicBody').innerHTML=vShown.map((r,i)=>{const ids=insOfV(r);return (i===firstNone?divider(6):'')+`<tr class="${ids.length?'has':''}"><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}${FEEBY.has(r[0])?`<span class="badge ok" style="margin-left:6px">${FEEBY.get(r[0]).length} burned as fees</span>`:''}${r[1]===null?'<span class="badge" style="margin-left:6px">from ordinal.org fee data</span>':''}</td><td class="n" data-l="Swept">${r[1]===null?'—':(r[1]/1e8).toFixed(8)+' BTC'}</td><td class="n" data-l="Small UTXOs">${r[2]===null?'—':r[2]}</td><td class="n" data-l="First sweep">${r[4]?r[4].replace('T',' '):'—'}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="${r[5]?'https://mempool.space/tx/'+r[5]:'https://mempool.space/address/'+r[0]}" target="_blank" rel="noopener" title="${r[5]?'View sweep transaction':'View on mempool.space'}">${ICO.ext}</a></td></tr>`+strip(ids,r[0],'Drained from',6)}).join('')}
 else{vShown=ATT.filter(r=>r[0].includes(q));vShown=[...vShown.filter(r=>insOfA(r[0]).length),...vShown.filter(r=>!insOfA(r[0]).length)];
 $('vicHead').innerHTML=`<tr><th style="width:44px">#</th><th>Receiving address</th><th style="text-align:right">Drained into it</th><th style="text-align:right">Inscriptions held</th><th></th></tr>`;
 $('vicStats').textContent=`As of ${d} · ${vShown.length} receiving addresses`;
