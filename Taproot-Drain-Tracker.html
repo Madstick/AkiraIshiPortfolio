@@ -82,7 +82,7 @@ a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
 .pthumb{flex:0 0 48px;width:48px;border-radius:8px;overflow:hidden}
 .pthumb .th{display:grid}.pthumb .ty{font-size:8px;padding:2px;letter-spacing:.04em}.pthumb .live,.pthumb pre{display:none}
 .row .nm span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-.badge{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;flex:none}.galsec{grid-column:1/-1;margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--txt)}.galsec:first-child{margin-top:0}.galsec span{color:var(--dim);font-weight:400;margin-left:6px}td.addr .badge{display:inline-block;white-space:normal;word-break:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.4;vertical-align:middle;margin-top:3px}.badge.ok{color:var(--green);border-color:rgba(62,207,142,.45);background:rgba(62,207,142,.08)}.badge.warn{color:#f5c542;border-color:rgba(245,197,66,.45);background:rgba(245,197,66,.08)}
+.badge{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;flex:none}#vicAlso:empty{display:none}#vicAlso{margin-top:14px}.alsoT{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;font-weight:600;font-size:13.5px;border-bottom:1px solid var(--line);background:var(--s2)}.alsoT span{color:var(--dim);font-weight:400}.alsoT .btn{margin-left:auto}#insFound{margin-bottom:12px}.wi{padding:12px 16px;border-bottom:1px solid var(--line)}.wi:last-child{border-bottom:0}.wid{font-weight:600;font-size:13px}.wl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12.5px}.wl .wk{color:var(--dim);min-width:120px}.wl a.mono{word-break:break-all}.wl .btn{margin-left:auto}.galsec{grid-column:1/-1;margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--txt)}.galsec:first-child{margin-top:0}.galsec span{color:var(--dim);font-weight:400;margin-left:6px}td.addr .badge{display:inline-block;white-space:normal;word-break:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.4;vertical-align:middle;margin-top:3px}.badge.ok{color:var(--green);border-color:rgba(62,207,142,.45);background:rgba(62,207,142,.08)}.badge.warn{color:#f5c542;border-color:rgba(245,197,66,.45);background:rgba(245,197,66,.08)}
 .x{color:var(--dim);font-size:12px;flex:none}
 .meter{height:6px;background:var(--s3);border-radius:99px;overflow:hidden}.meter b{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--red));border-radius:99px}
 .cnt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.cnt.z{color:var(--dim);font-weight:500}.cnt.h{color:var(--red)}
@@ -250,6 +250,7 @@ tr.div td{padding:14px;color:var(--mut);font-size:12.5px;background:var(--s2);bo
 <button class="btn" id="cpIns">Copy shown IDs</button>
 </div>
 <div class="meta" id="insStats"></div>
+<div class="panel hide" id="insFound"></div>
 <div id="insGal" class="detail hide" style="padding:0"></div>
 <div class="panel" id="insTbl"><table><thead><tr><th>Inscription</th><th>Collection</th><th>Held by</th></tr></thead><tbody id="insBody"></tbody></table></div>
 <div class="pager" id="insPg"><button class="btn sm" id="pp">‹ Prev</button><span id="pgi"></span><button class="btn sm" id="pn">Next ›</button></div>
@@ -264,6 +265,7 @@ tr.div td{padding:14px;color:var(--mut);font-size:12.5px;background:var(--s2);bo
 <p class="note hide" id="attNote">Rows marked “found by tracing” were added from on-chain tracing: they received funds moved out of bc1q39j5…. These may not be 100% accurate.</p>
 <div class="meta" id="vicStats"></div>
 <div class="panel"><table><thead id="vicHead"></thead><tbody id="vicBody"></tbody></table></div>
+<div class="panel also" id="vicAlso"></div>
 </section>
 
 <footer><span>Data as of <span id="dateFoot"></span></span></footer>
@@ -317,7 +319,7 @@ $('unkList').innerHTML=rows.map(([u,ids])=>`<div class="row${openU===u?' open':'
 $('unkList').onclick=e=>{const r=e.target.closest('.row[data-u]');if(!r)return;const u=+r.dataset.u;openU=openU===u?-1:u;renderUnk()};
 // inscriptions
 let pg=0;const PS=100;const insRows=()=>{const q=$('qi').value.trim().toLowerCase();return live().filter(it=>!q||it[0].includes(q)||it[2].some(ci=>C[ci][0].toLowerCase().includes(q)))};
-function renderIns(){const R=insRows();const pages=Math.max(1,Math.ceil(R.length/PS));pg=Math.min(pg,pages-1);const q=$('qi').value.trim();
+function renderIns(){const R=insRows();whereIs($('qi').value.trim().toLowerCase());const pages=Math.max(1,Math.ceil(R.length/PS));pg=Math.min(pg,pages-1);const q=$('qi').value.trim();
 $('insStats').innerHTML=q?(R.length?`<span style="color:var(--red)">${R.length} match(es)</span>: found among the swept inscriptions.`:(POOL.has(q)?`<span style="color:var(--acc2)">Burned as a fee</span>: mined by ${esc(POOL.get(q))}. See the Spent as fees tab.`:'<span style="color:var(--green)">Not found</span> among the swept inscriptions.')):`${R.length.toLocaleString()} inscriptions · as of ${fmtDate(D.date)}`;
 $('insBody').innerHTML=R.slice(pg*PS,pg*PS+PS).map(it=>`<tr><td class="addr mono"><a href="https://ordinals.com/inscription/${it[0]}" target="_blank" rel="noopener">${it[0]}</a></td><td>${it[2].length?it[2].map(ci=>esc(C[ci][0])).join(', '):(it[3].length?'<span class="src t">other parent</span>':'<span class="src t">—</span>')}</td><td class="mono" style="font-size:12.5px"><a href="https://mempool.space/address/${H[it[1]]}" target="_blank" rel="noopener">${short(H[it[1]])}</a>${H[it[1]]===RESCUE?' <span class="badge ok">rescue wallet</span>':UNPROVEN.has(H[it[1]])?' <span class="badge warn">unproven</span>':''}</td></tr>`).join('');
 $('pgi').textContent=`Page ${pg+1} of ${pages}`;
@@ -353,25 +355,44 @@ $('galC').onclick=()=>{const a=galIDs();copy(a.join('\n'),a.length+' IDs copied'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gal]');if(!b)return;const g=GSETS.get(b.dataset.gal);if(g)galShow(g.ids,g.title,g.fee||[])});
 $('galV').onclick=()=>{const ids=vMode==='v'?vShown.flatMap(recOfV):vShown.flatMap(r=>insOfA(r[0]));
   galShow(ids,vMode==='v'?'Drained ordinals'+($('qv').value.trim()?' (filtered)':''):'Ordinals held by the receiving wallets'+($('qv').value.trim()?' (filtered)':''),vMode==='v'?vShown.flatMap(feeOfV):[])};
+const HEADV='<tr><th style="width:44px">#</th><th>Drained address</th><th style="text-align:right">Swept (BTC)</th><th style="text-align:right">Small UTXOs</th><th style="text-align:right">First sweep (UTC)</th><th></th></tr>',HEADA=`<tr><th style="width:44px">#</th><th>Receiving address</th><th style="text-align:right">Drained into it</th><th style="text-align:right">Inscriptions held</th><th></th></tr>`;
+function bodyV(L){const firstNone=L.findIndex(r=>!insOfV(r).length);return L.map((r,i)=>{const ids=insOfV(r);return (i===firstNone?divider(6):'')+`<tr class="${ids.length?'has':''}"><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}${FEEBY.has(r[0])?`<span class="badge ok" style="margin-left:6px">${FEEBY.get(r[0]).length} burned as fees</span>`:''}${r[1]===null?'<span class="badge" style="margin-left:6px">from ordinal.org fee data</span>':''}</td><td class="n" data-l="Swept">${r[1]===null?'—':(r[1]/1e8).toFixed(8)+' BTC'}</td><td class="n" data-l="Small UTXOs">${r[2]===null?'—':r[2]}</td><td class="n" data-l="First sweep">${r[4]?r[4].replace('T',' '):'—'}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="${r[5]?'https://mempool.space/tx/'+r[5]:'https://mempool.space/address/'+r[0]}" target="_blank" rel="noopener" title="${r[5]?'View sweep transaction':'View on mempool.space'}">${ICO.ext}</a></td></tr>`+strip(recOfV(r),r[0],'Drained from',6,feeOfV(r))}).join('')}
+function bodyA(L,insBy,swBy){const firstNone=L.findIndex(r=>!insOfA(r[0]).length);return L.map((r,i)=>(i===firstNone?divider(5):'')+`<tr><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}${r[1]===1?'':`<span class="badge${r[1]===3?' ok':r[1]===0||r[1]===6?' warn':''}" style="margin-left:6px">${r[1]===6?'unproven: from ordinal.org, one-wallet sweep or few sources':r[1]===3?'rescue wallet (unlost.money): holds items returned to their owners, not a drainer':r[1]===2?'from ordinal.org':r[1]===4?'linked: received bitcoin from bc1psceg…ge08cv':r[1]===5?'reported, checked on-chain: swept 26 wallets':'found by tracing, may not be 100% accurate'}</span>`}</td><td class="n" data-l="Drained into it">${swBy.get(r[0])||0}</td><td class="n" data-l="Inscriptions held">${insBy.get(r[0])||0}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="https://mempool.space/address/${r[0]}" target="_blank" rel="noopener" title="View on mempool.space">${ICO.ext}</a></td></tr>`.replace('<tr>',insOfA(r[0]).length?'<tr class="has">':'<tr>')+strip(insOfA(r[0]),r[0],'Held by',5)).join('')}
 function renderV(){const q=$('qv').value.trim().toLowerCase();const d=fmtDate(D.date);
 const insBy=new Map();for(const it of I)insBy.set(H[it[1]],(insBy.get(H[it[1]])||0)+1);const swBy=new Map();for(const r of V)swBy.set(r[6],(swBy.get(r[6])||0)+1);
 $('mV').classList.toggle('on',vMode==='v');$('mA').classList.toggle('on',vMode==='a');$('attNote').classList.toggle('hide',vMode!=='a');
-if(vMode==='v'){vShown=[...V,...XV].filter(r=>r[0].includes(q));vShown=[...vShown.filter(r=>insOfV(r).length),...vShown.filter(r=>!insOfV(r).length)];
-$('vicHead').innerHTML='<tr><th style="width:44px">#</th><th>Drained address</th><th style="text-align:right">Swept (BTC)</th><th style="text-align:right">Small UTXOs</th><th style="text-align:right">First sweep (UTC)</th><th></th></tr>';
-$('vicStats').textContent=`As of ${d} · ${vShown.length} drained addresses · ${(vShown.reduce((s,r)=>s+r[1],0)/1e8).toFixed(4)} BTC swept`;
-let firstNone=vShown.findIndex(r=>!insOfV(r).length);
-$('vicBody').innerHTML=vShown.map((r,i)=>{const ids=insOfV(r);return (i===firstNone?divider(6):'')+`<tr class="${ids.length?'has':''}"><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}${FEEBY.has(r[0])?`<span class="badge ok" style="margin-left:6px">${FEEBY.get(r[0]).length} burned as fees</span>`:''}${r[1]===null?'<span class="badge" style="margin-left:6px">from ordinal.org fee data</span>':''}</td><td class="n" data-l="Swept">${r[1]===null?'—':(r[1]/1e8).toFixed(8)+' BTC'}</td><td class="n" data-l="Small UTXOs">${r[2]===null?'—':r[2]}</td><td class="n" data-l="First sweep">${r[4]?r[4].replace('T',' '):'—'}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="${r[5]?'https://mempool.space/tx/'+r[5]:'https://mempool.space/address/'+r[0]}" target="_blank" rel="noopener" title="${r[5]?'View sweep transaction':'View on mempool.space'}">${ICO.ext}</a></td></tr>`+strip(recOfV(r),r[0],'Drained from',6,feeOfV(r))}).join('')}
-else{vShown=ATT.filter(r=>r[0].includes(q));vShown=[...vShown.filter(r=>insOfA(r[0]).length),...vShown.filter(r=>!insOfA(r[0]).length)];
-$('vicHead').innerHTML=`<tr><th style="width:44px">#</th><th>Receiving address</th><th style="text-align:right">Drained into it</th><th style="text-align:right">Inscriptions held</th><th></th></tr>`;
-$('vicStats').textContent=`As of ${d} · ${vShown.length} receiving addresses`;
-let firstNone=vShown.findIndex(r=>!insOfA(r[0]).length);
-$('vicBody').innerHTML=vShown.map((r,i)=>(i===firstNone?divider(5):'')+`<tr><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}${r[1]===1?'':`<span class="badge${r[1]===3?' ok':r[1]===0||r[1]===6?' warn':''}" style="margin-left:6px">${r[1]===6?'unproven: from ordinal.org, one-wallet sweep or few sources':r[1]===3?'rescue wallet (unlost.money): holds items returned to their owners, not a drainer':r[1]===2?'from ordinal.org':r[1]===4?'linked: received bitcoin from bc1psceg…ge08cv':r[1]===5?'reported, checked on-chain: swept 26 wallets':'found by tracing, may not be 100% accurate'}</span>`}</td><td class="n" data-l="Drained into it">${swBy.get(r[0])||0}</td><td class="n" data-l="Inscriptions held">${insBy.get(r[0])||0}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="https://mempool.space/address/${r[0]}" target="_blank" rel="noopener" title="View on mempool.space">${ICO.ext}</a></td></tr>`.replace('<tr>',insOfA(r[0]).length?'<tr class="has">':'<tr>')+strip(insOfA(r[0]),r[0],'Held by',5)).join('')}}
+const sortV=L=>[...L.filter(r=>insOfV(r).length),...L.filter(r=>!insOfV(r).length)],sortA=L=>[...L.filter(r=>insOfA(r[0]).length),...L.filter(r=>!insOfA(r[0]).length)];
+const mV=sortV([...V,...XV].filter(r=>r[0].includes(q))),mA=sortA(ATT.filter(r=>r[0].includes(q)));
+if(vMode==='v'){vShown=mV;$('vicHead').innerHTML=HEADV;$('vicStats').textContent=`As of ${d} · ${vShown.length} drained addresses · ${(vShown.reduce((s,r)=>s+r[1],0)/1e8).toFixed(4)} BTC swept`;$('vicBody').innerHTML=bodyV(vShown)}
+else{vShown=mA;$('vicHead').innerHTML=HEADA;$('vicStats').textContent=`As of ${d} · ${vShown.length} receiving addresses`;$('vicBody').innerHTML=bodyA(vShown,insBy,swBy)}
+/* while searching, also show matches from the other list, under its own title */
+const other=q?(vMode==='v'?mA:mV):[];
+$('vicAlso').innerHTML=other.length?`<div class="alsoT">Also found in ${vMode==='v'?'receiving':'drained'} addresses <span>${other.length}</span><button class="btn sm" data-go="${vMode==='v'?'a':'v'}">Open that list</button></div><table><thead>${vMode==='v'?HEADA:HEADV}</thead><tbody>${vMode==='v'?bodyA(other,insBy,swBy):bodyV(other)}</tbody></table>`:'';
+$('vicBody').closest('.panel').classList.toggle('hide',!vShown.length&&other.length>0);if(!vShown.length&&other.length)$('vicStats').textContent+=' · no match in this list, see below'}
+$('vicAlso').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;vMode=b.dataset.go;renderV()};
 $('mV').onclick=()=>{vMode='v';renderV()};$('mA').onclick=()=>{vMode='a';renderV()};$('qv').oninput=renderV;
 $('cpV').onclick=()=>copy(vShown.map(r=>r[0]).join('\n'),vShown.length+' addresses copied');
 $('csvV').onclick=()=>{const insBy=new Map();for(const it of I)insBy.set(H[it[1]],(insBy.get(H[it[1]])||0)+1);const swBy=new Map();for(const r of V)swBy.set(r[6],(swBy.get(r[6])||0)+1);
 const c=vMode==='v'?'address,swept_sats,small_utxos,first_sweep_utc,sweep_txid,receiving_address\n'+vShown.map(r=>[r[0],r[1],r[2],r[4],r[5],r[6]].join(',')).join('\n'):'receiving_address,drained_into_it,inscriptions_held\n'+vShown.map(r=>[r[0],swBy.get(r[0])||0,insBy.get(r[0])||0].join(',')).join('\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download=`taproot-drain-tracker-${vMode==='v'?'drained':'receiving'}-addresses-${D.date}.csv`;a.click()};
 function renderAll(){header();kpis();renderCols();renderUnk();renderIns();renderV();renderFee();renderRec();renderRun()}
+/* inscription search: say which address it is in, and where it came from */
+let VOF=null;const vOf=id=>{if(!VOF){VOF=new Map();(D.VI||[]).forEach((ks,vi)=>ks.forEach(k=>VOF.set(I[k][0],V[vi][0])))}return VOF.get(id)};
+let KNOWN=null;const goBtn=(a,m)=>{if(!KNOWN)KNOWN=new Set([...V,...XV,...ATT].map(r=>r[0]));return KNOWN.has(a)?goBtnH(a,m):''},goBtnH=(a,m)=>`<button class="btn sm" data-goaddr="${a}" data-gomode="${m}">Show in Addresses</button>`;
+const addrLine=(lbl,a,m,extra='')=>`<div class="wl"><span class="wk">${lbl}</span><a class="mono" href="https://mempool.space/address/${a}" target="_blank" rel="noopener">${a}</a>${extra}${goBtn(a,m)}</div>`;
+function whereIs(q){const box=$('insFound');if(!/^[0-9a-f]{8,}(i\d*)?$/.test(q)){box.classList.add('hide');box.innerHTML='';return}
+const hits=new Map();const add=(id,k,v)=>{(hits.get(id)||hits.set(id,{}).get(id))[k]=v};
+for(const it of I)if(it[0].includes(q))add(it[0],'held',H[it[1]]);
+for(const f of (D.FEE||[]))if(f[0].includes(q))add(f[0],'fee',f);
+for(const r of (D.REC||[]))if(r[0].includes(q))add(r[0],'rec',r);
+const L=[...hits.entries()].slice(0,5);if(!L.length){box.classList.add('hide');box.innerHTML='';return}
+box.innerHTML=L.map(([id,h])=>{let o=`<div class="wi"><a class="mono wid" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener">${short(id)}</a>`;
+if(h.held){const a=h.held;o+=addrLine(a===RESCUE?'In the rescue wallet':'Held by',a,'a',a===RESCUE?' <span class="badge ok">rescue wallet</span>':UNPROVEN.has(a)?' <span class="badge warn">unproven</span>':'')}
+if(h.fee){const f=h.fee;o+=`<div class="wl"><span class="wk">Burned as fee</span><span>mined by ${esc(f[4]||'unknown pool')} in block <a href="https://mempool.space/block/${f[6]}" target="_blank" rel="noopener">${f[6]}</a></span></div>`}
+if(h.rec&&!h.held)o+=`<div class="wl"><span class="wk">Recovered</span><span>held by unlost.money for the owner</span></div>`;
+const from=vOf(id)||(h.fee&&h.fee[2])||(h.rec&&h.rec[2]);if(from)o+=addrLine('Drained from',from,'v');
+return o+'</div>'}).join('')+(hits.size>5?`<div class="wl" style="color:var(--dim)">${hits.size-5} more matches: type more of the ID</div>`:'');box.classList.remove('hide')}
+$('insFound').onclick=e=>{const b=e.target.closest('[data-goaddr]');if(!b)return;document.querySelector('.tab[data-t="adr"]').click();vMode=b.dataset.gomode;$('qv').value=b.dataset.goaddr;renderV();$('t-adr').scrollIntoView({behavior:'smooth',block:'start'})};
 /* recovered by unlost.money (ordinal.org data): [id, collection, drained address, in our list, pool that returned it, time, tx] */
 const REC=D.REC||[];let rcMode='c',rcN=0,rcR=[],rcOpen=null;
 function recRows(){const q=$('qrc').value.trim().toLowerCase();return q?REC.filter(r=>r[0].includes(q)||r[1].toLowerCase().includes(q)||r[2].includes(q)||r[4].toLowerCase().includes(q)):REC}
