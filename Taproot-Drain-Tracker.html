@@ -82,7 +82,7 @@ a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
 .pthumb{flex:0 0 48px;width:48px;border-radius:8px;overflow:hidden}
 .pthumb .th{display:grid}.pthumb .ty{font-size:8px;padding:2px;letter-spacing:.04em}.pthumb .live,.pthumb pre{display:none}
 .row .nm span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-.badge{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;flex:none}.badge.ok{color:var(--green);border-color:rgba(62,207,142,.45);background:rgba(62,207,142,.08)}.badge.warn{color:#f5c542;border-color:rgba(245,197,66,.45);background:rgba(245,197,66,.08)}
+.badge{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;flex:none}.galsec{grid-column:1/-1;margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--txt)}.galsec:first-child{margin-top:0}.galsec span{color:var(--dim);font-weight:400;margin-left:6px}td.addr .badge{display:inline-block;white-space:normal;word-break:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.4;vertical-align:middle;margin-top:3px}.badge.ok{color:var(--green);border-color:rgba(62,207,142,.45);background:rgba(62,207,142,.08)}.badge.warn{color:#f5c542;border-color:rgba(245,197,66,.45);background:rgba(245,197,66,.08)}
 .x{color:var(--dim);font-size:12px;flex:none}
 .meter{height:6px;background:var(--s3);border-radius:99px;overflow:hidden}.meter b{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--red));border-radius:99px}
 .cnt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.cnt.z{color:var(--dim);font-weight:500}.cnt.h{color:var(--red)}
@@ -96,10 +96,10 @@ a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
 .cell a.pv{padding:0;cursor:pointer}
 tr.strip td{padding:0 14px 12px;border-bottom:1px solid var(--line)}
 tr.has td{border-bottom:0}
-.strip .sr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.strip .sr{display:flex;gap:8px;overflow:hidden;padding-bottom:4px}@media(min-width:701px){tr.strip>td{max-width:1px}}tr.strip .sr{width:100%}
 .strip .cell{flex:0 0 92px}
 .strip .cell a{font-size:10px;padding:3px 6px}
-.strip .more{flex:0 0 92px;aspect-ratio:1;align-self:flex-start;border:1px dashed var(--line2);border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
+.strip .more{flex:0 0 92px;aspect-ratio:1;align-self:flex-start;border:1px dashed var(--line2);border-radius:10px;background:var(--s1);position:sticky;right:0;z-index:3;box-shadow:-10px 0 12px var(--bg);color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
 .strip .more:hover{border-color:var(--acc);color:var(--txt)}
 #gal{background:var(--s1);color:var(--txt);border:1px solid var(--line2);border-radius:16px;padding:0;width:min(1100px,94vw);max-height:88vh}
 #gal::backdrop{background:rgba(3,4,8,.78);backdrop-filter:blur(3px)}
@@ -108,7 +108,7 @@ tr.has td{border-bottom:0}
 #gal .gh .sp{flex:1}
 #gal .gb{padding:4px 18px 18px}
 #gal .grid{margin-top:12px}
-.cell{position:relative}.cell .pool{position:absolute;top:6px;left:6px;z-index:2;font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--green);background:rgba(9,11,16,.85);border:1px solid rgba(62,207,142,.6);border-radius:6px;padding:1px 6px;pointer-events:none;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell{position:relative}.cell .pool{position:absolute;top:6px;left:6px;z-index:2;font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--green);background:rgba(9,11,16,.85);border:1px solid rgba(62,207,142,.6);border-radius:6px;padding:1px 6px;pointer-events:none;max-width:calc(100% - 12px);white-space:normal;word-break:break-word;line-height:1.3}
 .cell .th{aspect-ratio:1;background:#05060a;display:grid;place-items:center;overflow:hidden;position:relative}
 .cell .th img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
 .cell .th iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
@@ -310,24 +310,25 @@ I.forEach(it=>{const a=H[it[1]];if(!byHolder.has(a))byHolder.set(a,[]);byHolder.
 const FEEBY=new Map();for(const f of (D.FEE||[]))if(f[2])(FEEBY.get(f[2])||FEEBY.set(f[2],[]).get(f[2])).push(f[0]);
 /* drained wallets known only from ordinal.org's fee data: shown after ours, without sweep details */
 const XV=[...FEEBY.keys()].filter(a=>!vIdx.has(a)).map(a=>[a,null,null,0,'','','']);
-const insOfV=r=>[...(FEEBY.get(r[0])||[]),...(VI[vIdx.get(r[0])]||[]).map(k=>I[k][0])],insOfA=a=>byHolder.get(a)||[];
-const cellH=id=>`<div class="cell" data-id="${id}"><a class="pv" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><div class="th"><span class="ty">…</span></div></a>${POOL.has(id)?`<span class="pool" title="Burned as fee, mined by ${esc(POOL.get(id))}">${esc(POOL.get(id))}</span>`:''}<a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,6)}…${id.slice(-3)}</a></div>`;
+const recOfV=r=>(VI[vIdx.get(r[0])]||[]).map(k=>I[k][0]),feeOfV=r=>FEEBY.get(r[0])||[],insOfV=r=>[...recOfV(r),...feeOfV(r)],insOfA=a=>byHolder.get(a)||[];
+const cellH=id=>`<div class="cell" data-id="${id}"><a class="pv" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><div class="th"><span class="ty">…</span></div></a><a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,6)}…${id.slice(-3)}</a></div>`;
 const GSETS=new Map();let gsN=0;
 const divider=cols=>`<tr class="div"><td colspan="${cols}">No ordinals to show for the addresses below: their small UTXOs held runes or dust, or the inscriptions were already sold or moved on.</td></tr>`;
-function strip(ids,addr,how,cols){if(!ids.length)return '';const k='g'+(gsN++);GSETS.set(k,{ids,title:how+' '+short(addr)});
-  const n=Math.min(ids.length,9);return `<tr class="strip"><td colspan="${cols}"><div class="sr">${ids.slice(0,n).map(cellH).join('')}<button class="more" data-gal="${k}">${ids.length>n?'+'+(ids.length-n).toLocaleString()+' more<br>':''}Show all ${ids.length.toLocaleString()}</button></div></td></tr>`}
+function strip(ids,addr,how,cols,fee=[]){const t=ids.length+fee.length;if(!t)return '';const k='g'+(gsN++);GSETS.set(k,{ids,fee,title:how+' '+short(addr)});
+  const n=Math.min(ids.length,9);return `<tr class="strip"><td colspan="${cols}"><div class="sr">${ids.slice(0,n).map(cellH).join('')}<button class="more" data-gal="${k}">${t>n?'+'+(t-n).toLocaleString()+' more<br>':''}Show all ${t.toLocaleString()}</button></div></td></tr>`}
 /* the gallery: 120 at a time */
 const gal=$('gal');let galIds=[],galN=0;
-function galShow(ids,title){galIds=ids;galN=0;$('galT').textContent=title;$('galM').textContent=ids.length.toLocaleString()+' inscriptions';$('galG').innerHTML='';galPage();
+function galShow(ids,title,fee=[]){galIds=fee.length?(ids.length?['§R',...ids]:[]).concat(['§F',...fee]):ids;galRN=ids.length;galFN=fee.length;galN=0;$('galT').textContent=title;$('galM').textContent=(ids.length+fee.length).toLocaleString()+' inscriptions';$('galG').innerHTML='';galPage();
   if(gal.showModal)gal.showModal();else gal.setAttribute('open','');gal.querySelector('.gb').scrollTop=0}
-function galPage(){const next=galIds.slice(galN,galN+STEP);$('galG').insertAdjacentHTML('beforeend',next.map(cellH).join(''));galN+=next.length;
-  const m=$('galMore');m.hidden=galN>=galIds.length;m.textContent='Show more ('+(galIds.length-galN).toLocaleString()+' left)'}
+let galRN=0,galFN=0;const galIDs=()=>galIds.filter(x=>x[0]!=='§');
+function galPage(){const next=galIds.slice(galN,galN+STEP);$('galG').insertAdjacentHTML('beforeend',next.map(x=>x==='§R'?`<h4 class="galsec">Sent to receiving wallets <span>${galRN.toLocaleString()}</span></h4>`:x==='§F'?`<h4 class="galsec">Burned as fees <span>${galFN.toLocaleString()}</span></h4>`:cellH(x)).join(''));galN+=next.length;
+  const left=galIds.slice(galN).filter(x=>x[0]!=='§').length;const m=$('galMore');m.hidden=!left;m.textContent='Show more ('+left.toLocaleString()+' left)'}
 $('galMore').onclick=galPage;$('galX').onclick=()=>gal.close();
 gal.addEventListener('click',e=>{if(e.target===gal)gal.close()});
-$('galC').onclick=()=>copy(galIds.join('\n'),galIds.length+' IDs copied');
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gal]');if(!b)return;const g=GSETS.get(b.dataset.gal);if(g)galShow(g.ids,g.title)});
-$('galV').onclick=()=>{const ids=vMode==='v'?vShown.flatMap(insOfV):vShown.flatMap(r=>insOfA(r[0]));
-  galShow(ids,vMode==='v'?'Drained ordinals'+($('qv').value.trim()?' (filtered)':''):'Ordinals held by the receiving wallets'+($('qv').value.trim()?' (filtered)':''))};
+$('galC').onclick=()=>{const a=galIDs();copy(a.join('\n'),a.length+' IDs copied')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gal]');if(!b)return;const g=GSETS.get(b.dataset.gal);if(g)galShow(g.ids,g.title,g.fee||[])});
+$('galV').onclick=()=>{const ids=vMode==='v'?vShown.flatMap(recOfV):vShown.flatMap(r=>insOfA(r[0]));
+  galShow(ids,vMode==='v'?'Drained ordinals'+($('qv').value.trim()?' (filtered)':''):'Ordinals held by the receiving wallets'+($('qv').value.trim()?' (filtered)':''),vMode==='v'?vShown.flatMap(feeOfV):[])};
 function renderV(){const q=$('qv').value.trim().toLowerCase();const d=fmtDate(D.date);
 const insBy=new Map();for(const it of I)insBy.set(H[it[1]],(insBy.get(H[it[1]])||0)+1);const swBy=new Map();for(const r of V)swBy.set(r[6],(swBy.get(r[6])||0)+1);
 $('mV').classList.toggle('on',vMode==='v');$('mA').classList.toggle('on',vMode==='a');$('attNote').classList.toggle('hide',vMode!=='a');
@@ -335,7 +336,7 @@ if(vMode==='v'){vShown=[...V,...XV].filter(r=>r[0].includes(q));vShown=[...vShow
 $('vicHead').innerHTML='<tr><th style="width:44px">#</th><th>Drained address</th><th style="text-align:right">Swept (BTC)</th><th style="text-align:right">Small UTXOs</th><th style="text-align:right">First sweep (UTC)</th><th></th></tr>';
 $('vicStats').textContent=`As of ${d} · ${vShown.length} drained addresses · ${(vShown.reduce((s,r)=>s+r[1],0)/1e8).toFixed(4)} BTC swept`;
 let firstNone=vShown.findIndex(r=>!insOfV(r).length);
-$('vicBody').innerHTML=vShown.map((r,i)=>{const ids=insOfV(r);return (i===firstNone?divider(6):'')+`<tr class="${ids.length?'has':''}"><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}${FEEBY.has(r[0])?`<span class="badge ok" style="margin-left:6px">${FEEBY.get(r[0]).length} burned as fees</span>`:''}${r[1]===null?'<span class="badge" style="margin-left:6px">from ordinal.org fee data</span>':''}</td><td class="n" data-l="Swept">${r[1]===null?'—':(r[1]/1e8).toFixed(8)+' BTC'}</td><td class="n" data-l="Small UTXOs">${r[2]===null?'—':r[2]}</td><td class="n" data-l="First sweep">${r[4]?r[4].replace('T',' '):'—'}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="${r[5]?'https://mempool.space/tx/'+r[5]:'https://mempool.space/address/'+r[0]}" target="_blank" rel="noopener" title="${r[5]?'View sweep transaction':'View on mempool.space'}">${ICO.ext}</a></td></tr>`+strip(ids,r[0],'Drained from',6)}).join('')}
+$('vicBody').innerHTML=vShown.map((r,i)=>{const ids=insOfV(r);return (i===firstNone?divider(6):'')+`<tr class="${ids.length?'has':''}"><td class="n no" style="color:var(--dim)">${i+1}</td><td class="addr mono">${r[0]}${FEEBY.has(r[0])?`<span class="badge ok" style="margin-left:6px">${FEEBY.get(r[0]).length} burned as fees</span>`:''}${r[1]===null?'<span class="badge" style="margin-left:6px">from ordinal.org fee data</span>':''}</td><td class="n" data-l="Swept">${r[1]===null?'—':(r[1]/1e8).toFixed(8)+' BTC'}</td><td class="n" data-l="Small UTXOs">${r[2]===null?'—':r[2]}</td><td class="n" data-l="First sweep">${r[4]?r[4].replace('T',' '):'—'}</td><td class="r">${cpBtn(r[0])} <a class="ic" href="${r[5]?'https://mempool.space/tx/'+r[5]:'https://mempool.space/address/'+r[0]}" target="_blank" rel="noopener" title="${r[5]?'View sweep transaction':'View on mempool.space'}">${ICO.ext}</a></td></tr>`+strip(recOfV(r),r[0],'Drained from',6,feeOfV(r))}).join('')}
 else{vShown=ATT.filter(r=>r[0].includes(q));vShown=[...vShown.filter(r=>insOfA(r[0]).length),...vShown.filter(r=>!insOfA(r[0]).length)];
 $('vicHead').innerHTML=`<tr><th style="width:44px">#</th><th>Receiving address</th><th style="text-align:right">Drained into it</th><th style="text-align:right">Inscriptions held</th><th></th></tr>`;
 $('vicStats').textContent=`As of ${d} · ${vShown.length} receiving addresses`;
