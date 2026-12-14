@@ -108,7 +108,7 @@ tr.has td{border-bottom:0}
 #gal .gh .sp{flex:1}
 #gal .gb{padding:4px 18px 18px}
 #gal .grid{margin-top:12px}
-.cell{position:relative}
+.cell{position:relative}.cell .pool{position:absolute;top:6px;left:6px;z-index:2;font-size:10px;font-weight:600;letter-spacing:.02em;color:#fff;background:rgba(9,11,16,.82);border:1px solid var(--acc);border-radius:6px;padding:1px 6px;pointer-events:none;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .th{aspect-ratio:1;background:#05060a;display:grid;place-items:center;overflow:hidden;position:relative}
 .cell .th img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
 .cell .th iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
@@ -267,7 +267,8 @@ function kpis(){const L=live();const m=L.filter(i=>i[2].length).length;const hit
 $('kpis').innerHTML=[[L.length.toLocaleString(),`Inscriptions in receiving or rescue wallets on ${d}`],[m.toLocaleString(),'Matched to a known collection'],[hit,`Collections affected, of ${C.length}`],[V.length,'Drained bc1p addresses'],[btc.toFixed(3)+' BTC','Bitcoin swept from those addresses']].map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
 $('tcCol').textContent=hit;$('tcIns').textContent=L.length.toLocaleString();$('tcUnk').textContent=new Set(L.flatMap(i=>i[3])).size}
 const MOB=matchMedia('(max-width:700px)').matches,STEP=MOB?20:120,GMORE=new Map();let gmN=0;
-const gcell=id=>`<div class="cell" data-id="${id}"><a class="pv" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><div class="th"><span class="ty">…</span></div></a><a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,8)}…${id.slice(-4)}</a></div>`;
+const POOL=new Map((D.FEE||[]).map(r=>[r[0],r[4]||"unknown pool"]));
+const gcell=id=>`<div class="cell" data-id="${id}"><a class="pv" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><div class="th"><span class="ty">…</span></div></a>${POOL.has(id)?`<span class="pool" title="Burned as fee, mined by ${esc(POOL.get(id))}">${esc(POOL.get(id))}</span>`:''}<a class="mono" href="https://ordinals.com/inscription/${id}" target="_blank" rel="noopener" title="${id}">${id.slice(0,8)}…${id.slice(-4)}</a></div>`;
 function grid(ids){const k='m'+(gmN++),n=Math.min(STEP,ids.length);GMORE.set(k,{ids,n});
 return `<div class="bar" style="margin:0"><button class="btn sm" data-copy="${ids.join('\n')}" data-msg="${ids.length} IDs copied">Copy ${ids.length} inscription IDs</button><span class="meta" style="margin:0">Inscriptions load from ordinals.com and might take some time to appear.</span></div><div class="grid" data-gm="${k}">`+ids.slice(0,n).map(gcell).join('')+'</div>'+moreBtn(k)}
 const moreBtn=k=>{const g=GMORE.get(k),left=g.ids.length-g.n;return left>0?`<div class="lm"><button class="btn" data-more="${k}">Load more (${left.toLocaleString()} left)</button></div>`:''};
@@ -292,7 +293,7 @@ $('unkList').onclick=e=>{const r=e.target.closest('.row[data-u]');if(!r)return;c
 // inscriptions
 let pg=0;const PS=100;const insRows=()=>{const q=$('qi').value.trim().toLowerCase();return live().filter(it=>!q||it[0].includes(q)||it[2].some(ci=>C[ci][0].toLowerCase().includes(q)))};
 function renderIns(){const R=insRows();const pages=Math.max(1,Math.ceil(R.length/PS));pg=Math.min(pg,pages-1);const q=$('qi').value.trim();
-$('insStats').innerHTML=q?(R.length?`<span style="color:var(--red)">${R.length} match(es)</span>: found among the swept inscriptions.`:'<span style="color:var(--green)">Not found</span> among the swept inscriptions.'):`${R.length.toLocaleString()} inscriptions · as of ${fmtDate(D.date)}`;
+$('insStats').innerHTML=q?(R.length?`<span style="color:var(--red)">${R.length} match(es)</span>: found among the swept inscriptions.`:(POOL.has(q)?`<span style="color:var(--acc2)">Burned as a fee</span>: mined by ${esc(POOL.get(q))}. See the Spent as fees tab.`:'<span style="color:var(--green)">Not found</span> among the swept inscriptions.')):`${R.length.toLocaleString()} inscriptions · as of ${fmtDate(D.date)}`;
 $('insBody').innerHTML=R.slice(pg*PS,pg*PS+PS).map(it=>`<tr><td class="addr mono"><a href="https://ordinals.com/inscription/${it[0]}" target="_blank" rel="noopener">${it[0]}</a></td><td>${it[2].length?it[2].map(ci=>esc(C[ci][0])).join(', '):(it[3].length?'<span class="src t">other parent</span>':'<span class="src t">—</span>')}</td><td class="mono" style="font-size:12.5px"><a href="https://mempool.space/address/${H[it[1]]}" target="_blank" rel="noopener">${short(H[it[1]])}</a>${H[it[1]]===RESCUE?' <span class="badge ok">rescue wallet</span>':''}</td></tr>`).join('');
 $('pgi').textContent=`Page ${pg+1} of ${pages}`;
 const gv=iMode==='g';$('iT').classList.toggle('on',!gv);$('iG').classList.toggle('on',gv);$('insTbl').classList.toggle('hide',gv);$('insPg').classList.toggle('hide',gv);$('insGal').classList.toggle('hide',!gv);
