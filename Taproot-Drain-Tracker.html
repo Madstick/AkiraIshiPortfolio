@@ -108,7 +108,7 @@ tr.has td{border-bottom:0}
 #gal .gh .sp{flex:1}
 #gal .gb{padding:4px 18px 18px}
 #gal .grid{margin-top:12px}
-.cell{position:relative}.cell .pool{position:absolute;top:6px;left:6px;z-index:2;font-size:10px;font-weight:600;letter-spacing:.02em;color:#fff;background:rgba(9,11,16,.82);border:1px solid var(--acc);border-radius:6px;padding:1px 6px;pointer-events:none;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell{position:relative}.cell .pool{position:absolute;top:6px;left:6px;z-index:2;font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--green);background:rgba(9,11,16,.85);border:1px solid rgba(62,207,142,.6);border-radius:6px;padding:1px 6px;pointer-events:none;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .th{aspect-ratio:1;background:#05060a;display:grid;place-items:center;overflow:hidden;position:relative}
 .cell .th img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
 .cell .th iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
@@ -209,12 +209,13 @@ tr.div td{padding:14px;color:var(--mut);font-size:12.5px;background:var(--s2);bo
 <section id="t-fee" class="hide">
 <div class="bar">
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qf" placeholder="Inscription ID, collection, drained address or pool…" autocomplete="off"></label>
-<div class="seg"><button id="fG" class="on">Gallery</button><button id="fT">Table</button></div>
+<div class="seg"><button id="fC" class="on">Collections</button><button id="fG">Gallery</button><button id="fT">Table</button></div>
 <button class="btn" id="cpFee">Copy shown IDs</button><button class="btn" id="csvFee">CSV</button>
 </div>
 <p class="note" style="color:var(--dim);font-size:13px;margin:0 0 10px">Inscriptions the drain transactions burned as fees: they went to the miner of the block, not to a receiving wallet, and are not counted in the other tabs. Data from <a href="https://ordinal.org/" target="_blank" rel="noopener">ordinal.org</a> by <a href="https://x.com/CreatorBitcoin" target="_blank" rel="noopener">@CreatorBitcoin</a>; may not be accurate.</p>
 <div class="meta" id="feeStats"></div>
-<div id="feeGal" class="detail" style="padding:0"></div>
+<div class="panel" id="feeCol"></div>
+<div id="feeGal" class="detail hide" style="padding:0"></div>
 <div class="panel hide" id="feeTbl"><table><thead><tr><th>Inscription</th><th>Collection</th><th>Drained address</th><th>Mined by</th><th>Block</th></tr></thead><tbody id="feeBody"></tbody></table></div>
 <div class="pager hide" id="feePg"><button class="btn" id="feeMore">Show more</button></div>
 </section>
@@ -344,14 +345,17 @@ const c=vMode==='v'?'address,swept_sats,small_utxos,first_sweep_utc,sweep_txid,r
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download=`taproot-drain-tracker-${vMode==='v'?'drained':'receiving'}-addresses-${D.date}.csv`;a.click()};
 function renderAll(){header();kpis();renderCols();renderUnk();renderIns();renderV();renderFee()}
 /* spent as fees (ordinal.org data): [id, collection, drained address, in our list, pool, miner address, block, time] */
-const FEE=D.FEE||[];let fMode='g',fN=0,fR=[];
+const FEE=D.FEE||[];let fMode='c',fN=0,fR=[],fOpen=null;
 function feeRows(){const q=$('qf').value.trim().toLowerCase();return q?FEE.filter(r=>r[0].includes(q)||r[1].toLowerCase().includes(q)||r[2].includes(q)||r[4].toLowerCase().includes(q)):FEE}
 function feeTbl(){const n=Math.min(fR.length,fN+120);$('feeBody').insertAdjacentHTML('beforeend',fR.slice(fN,n).map(r=>`<tr><td class="addr mono"><a href="https://ordinals.com/inscription/${r[0]}" target="_blank" rel="noopener">${short(r[0])}</a></td><td>${r[1]?esc(r[1]):'<span class="src t">—</span>'}</td><td class="mono" style="font-size:12.5px"><a href="https://mempool.space/address/${r[2]}" target="_blank" rel="noopener">${short(r[2])}</a></td><td>${r[4]?esc(r[4]):'<span class="src t">unknown</span>'}</td><td class="mono" style="font-size:12.5px"><a href="https://mempool.space/block/${r[6]}" target="_blank" rel="noopener">${r[6]}</a> <span style="color:var(--dim)">${new Date(r[7]*1e3).toISOString().slice(5,16).replace('T',' ')}</span></td></tr>`).join(''));fN=n;$('feePg').classList.toggle('hide',fN>=fR.length)}
 function renderFee(){fR=feeRows();const q=$('qf').value.trim();$('tcFee').textContent=FEE.length.toLocaleString();
 $('feeStats').textContent=(q?`${fR.length.toLocaleString()} match(es)`:`${FEE.length.toLocaleString()} inscriptions burned as fees`)+' · '+new Set(fR.map(r=>r[1]).filter(Boolean)).size+' collections';
-const gv=fMode==='g';$('fG').classList.toggle('on',gv);$('fT').classList.toggle('on',!gv);$('feeGal').classList.toggle('hide',!gv);$('feeTbl').classList.toggle('hide',gv);
-if(gv){$('feePg').classList.add('hide');$('feeGal').innerHTML=fR.length?grid(fR.map(r=>r[0])):''}else{$('feeBody').innerHTML='';fN=0;feeTbl()}}
-$('qf').oninput=renderFee;$('fG').onclick=()=>{fMode='g';renderFee()};$('fT').onclick=()=>{fMode='t';renderFee()};$('feeMore').onclick=feeTbl;
+const gv=fMode==='g',cv=fMode==='c';$('fC').classList.toggle('on',cv);$('fG').classList.toggle('on',gv);$('fT').classList.toggle('on',fMode==='t');$('feeCol').classList.toggle('hide',!cv);$('feeGal').classList.toggle('hide',!gv);$('feeTbl').classList.toggle('hide',gv||cv);
+if(cv){$('feePg').classList.add('hide');const g=new Map();for(const r of fR){const k=r[1]||'';(g.get(k)||g.set(k,[]).get(k)).push(r[0])}
+const rows=[...g.entries()].sort((a,b)=>(a[0]===''?1:0)-(b[0]===''?1:0)||b[1].length-a[1].length||a[0].localeCompare(b[0]));const mx=Math.max(1,...rows.map(r=>r[1].length));
+$('feeCol').innerHTML=rows.map(([k,ids])=>`<div class="row${fOpen===k?' open':''}" data-fc="${esc(k)}"><div class="nm"><span class="chev">${ICO.chev}</span><span class="t">${k?esc(k):'No known collection'}</span></div><div class="meter"><b style="width:${Math.max(3,ids.length/mx*100)}%"></b></div><div class="cnt h">${ids.length}</div></div>`+(fOpen===k?`<div class="detail">${grid(ids)}</div>`:'')).join('')||'<div class="row" style="cursor:default"><span class="meta" style="margin:0">No match.</span></div>'}
+else if(gv){$('feePg').classList.add('hide');$('feeGal').innerHTML=fR.length?grid(fR.map(r=>r[0])):''}else{$('feeBody').innerHTML='';fN=0;feeTbl()}}
+$('qf').oninput=renderFee;$('fC').onclick=()=>{fMode='c';renderFee()};$('feeCol').onclick=e=>{const r=e.target.closest('.row[data-fc]');if(!r)return;const k=r.dataset.fc;fOpen=fOpen===k?null:k;renderFee()};$('fG').onclick=()=>{fMode='g';renderFee()};$('fT').onclick=()=>{fMode='t';renderFee()};$('feeMore').onclick=feeTbl;
 $('cpFee').onclick=()=>copy(fR.map(r=>r[0]).join('\n'),fR.length+' IDs copied');
 $('csvFee').onclick=()=>{const c='inscription_id,collection,drained_address,mined_by,miner_address,block,time_utc\n'+fR.map(r=>[r[0],'"'+r[1].replace(/"/g,'""')+'"',r[2],r[4],r[5],r[6],new Date(r[7]*1e3).toISOString()].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='taproot-drain-tracker-spent-as-fees.csv';a.click()}
 renderAll();
