@@ -724,19 +724,17 @@ def build_together():
   <div class="label">Join</div>
   <h2>Sign up as an artist</h2>
   <p class="it-small">Takes a minute. Then send your inscription to the collective address above.</p>
-  <div class="it-form"><iframe data-src="%(form)s" height="%(fh)d" title="Inscribed Together: sign-up form">Loading&hellip;</iframe></div>
-  <p class="it-small">Form not showing? <a class="plain-link" href="%(form_open)s" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+  <a class="it-formcard" href="%(form_open)s" target="_blank" rel="noopener" aria-label="Open the sign-up form (Google Forms, new tab)">
+    <span class="it-fc-top"><span class="it-fc-t">%(name)s</span><span class="it-fc-s">Sign-up form &middot; Google Forms</span></span>
+    <span class="it-fc-fields">%(fields)s</span>
+    <span class="it-fc-go">Open the form &#8599;</span>
+  </a>
+  <p class="it-small">Opens in a new tab.</p>
 </section>
 </main>
 <footer class="it-foot"><span>%(name)s</span><a href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top &#8593;</a></footer>
 <script>(function(){var el=document.querySelector('.it-timer');if(!el)return;var end=Date.parse(el.dataset.end),u={};el.querySelectorAll('[data-u]').forEach(function(b){u[b.dataset.u]=b});
 function p(n){return n<10?'0'+n:''+n}function tick(){var t=Math.max(0,Math.floor((end-Date.now())/1000));u.d.textContent=p(Math.floor(t/86400));u.h.textContent=p(Math.floor(t%%86400/3600));u.m.textContent=p(Math.floor(t%%3600/60));u.s.textContent=p(t%%60);if(!t){document.body.classList.add('it-over');return}setTimeout(tick,1000-Date.now()%%1000)}tick()})();
-(function(){var f=document.querySelector('.it-form iframe');if(!f)return;var held=null,user=0;
-['wheel','touchstart','keydown','mousedown'].forEach(function(k){addEventListener(k,function(){user=Date.now()},{passive:true})});
-addEventListener('scroll',function(){if(held===null)return;if(Date.now()-user<800)held=scrollY;else if(Math.abs(scrollY-held)>2)scrollTo(0,held)},{passive:true});
-function load(){if(f.src)return;held=scrollY;f.addEventListener('load',function(){held=scrollY;setTimeout(function(){held=null},2500)});setTimeout(function(){held=null},6000);f.src=f.dataset.src}
-document.querySelectorAll('a[href="#join"]').forEach(function(a){a.addEventListener('click',function(){user=Date.now();load()})});
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load()}},{rootMargin:'300px 0px'});io.observe(f)}else load()})();
 document.addEventListener('click',function(e){var b=e.target.closest('.it-copy');if(!b)return;var t=b.textContent;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1600)})});</script>
 ''' % dict(name=esc(T['name']), kicker=esc(T['kicker']), lead=esc(T['lead']), note=esc(T['note']), steps=steps,
            wallet=esc(T['wallet']), wallet_note=esc(T['wallet_note']), fig=together_diagram(), follow=follow,
@@ -745,7 +743,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('.it-copy')
            n_artists='%d artist%s so far' % (len(T['artists']), '' if len(T['artists']) == 1 else 's'),
            artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
                            % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
-           form=esc(T['form']), fh=T['form_height'], form_open=esc(T['form'].replace('?embedded=true', '')))
+           form_open=esc(T['form'].replace('?embedded=true', '')),
+           fields=''.join('<span class="it-fc-f"><span>%s</span><i></i></span>' % esc(f) for f in T['form_fields']))
     out += '<script src="/site.js" defer></script>\n</body>\n</html>\n'
     write('Inscribed-Together.html', fx(out, enter=('it-hero',), reveal=('it-figure', 'it-sec', 'it-band')))
 
