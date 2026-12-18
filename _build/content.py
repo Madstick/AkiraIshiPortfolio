@@ -669,6 +669,9 @@ for _w in WORKS + OTHER:
 # ---------------------------------------------------------------- news (home page, newest first)
 # (date shown, title, short text, link)
 NEWS = [
+    ('Dec 2026', 'Inscribed Together',
+     'A collective of Ordinals artists: each gives one inscription, and together they become the parents of one new piece '
+     'for everyone hit by the December 2026 Taproot drains. Artists can join now.', '/Inscribed-Together'),
     ('Dec 2026', 'Taproot Drain Tracker',
      'A free tool following the Ordinals swept in the December 2026 Taproot (bc1p) drains: search by collection, '
      'inscription or address, and see what was taken from where.', '/Taproot-Drain-Tracker'),
@@ -728,3 +731,29 @@ LIVE_LINK = {
 # Not for Connecting, Navigating the Trenches and Comics Extracts (by choice), nor for the works with one picture.
 VIEWER = ['four-seasons', 'technosignatures', 'the-ossuary', 'jardin-algorithmique', 'aodach', 'whats-the-point',
           'tezos-curated-works', 'googly-rocks']
+
+
+# ---------------------------------------------------------------- Inscribed Together (collective page, /Inscribed-Together)
+# English only. Links left as None are not shown on the page: fill them in when the collective has them.
+TOGETHER = dict(
+    name='Inscribed Together',
+    kicker='A collective of Ordinals artists',
+    lead=('Artists from across Ordinals each give one inscription. Together they become the parents of a single new '
+          'piece, inscribed on Bitcoin for everyone hit by the December 2026 Taproot drains.'),
+    note='Every style is welcome.',
+    steps=(
+        ('Sign up', 'Tell us who you are and which inscription you are giving, using the form below.'),
+        ('Transfer', 'Send that inscription to the collective address.'),
+        ('Composition', 'Every inscription received is used as a parent of one shared HTML piece.'),
+        ('Inscription', 'The finished piece is inscribed as their child, so every contributor is part of its provenance.'),
+    ),
+    # sign-ups close here (one month from 2026-12-18 21:53 UTC); the page counts down to it
+    deadline='2027-01-18T21:53:00Z',
+    wallet='bc1puqshhd3gxsyw00fjpakmvr0pazu8mu8pa34hsjjpg54qsrr4jleq7lj46m',
+    wallet_note='Fill in the form first, then send only the inscription you named in it.',
+    form='https://docs.google.com/forms/d/e/1FAIpQLSemxPztM-5dzK16tP8Ni4-DAaQ8lXrktu5ImfuBr0M8KLYKdg/viewform?embedded=true',
+    form_height=1309,
+    # TODO: the collective's own accounts, e.g. 'https://x.com/...' and 'https://instagram.com/...'
+    x=None,
+    instagram=None,
+)

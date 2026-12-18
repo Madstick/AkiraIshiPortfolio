@@ -644,9 +644,87 @@ def build_about():
     write('about.html', fx(out, enter=('about-head',), reveal=('about-sec',)))
 
 
+def together_diagram():
+    """Many parents, one child: outlined squares joined by thin lines to one larger square. Plain on purpose."""
+    cols, size, gap, top = 16, 34, 30, 10
+    width = cols * size + (cols - 1) * gap
+    x0 = (1200 - width) / 2
+    cx, cy, cs = 600, 330, 110
+    parts = []
+    for r in range(2):
+        for c in range(cols):
+            x = x0 + c * (size + gap) + (r * (size + gap) / 2 if r else 0)
+            if r and c == cols - 1:
+                continue
+            y = top + r * (size + 26)
+            bx, by = x + size / 2, y + size
+            parts.append('<path d="M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f"/>' % (bx, by, bx, by + 120, cx, cy - cs / 2 - 120, cx, cy - cs / 2))
+            parts.append('<rect x="%.1f" y="%.1f" width="%d" height="%d"/>' % (x, y, size, size))
+    parts.append('<rect class="child" x="%.1f" y="%.1f" width="%d" height="%d"/>' % (cx - cs / 2, cy - cs / 2, cs, cs))
+    return ('<svg class="it-fig" viewBox="0 0 1200 400" role="img" aria-label="Many inscriptions joined by lines into one">'
+            '<g fill="#fff" stroke="currentColor" stroke-width="1">%s</g></svg>' % ''.join(parts))
+
+
+def build_together():
+    """/Inscribed-Together: the collective's page. Black and white, the site's own type, so any artist's style sits
+    well next to it. Words in content.TOGETHER."""
+    T = C.TOGETHER
+    title = '%s: a collective of Ordinals artists' % T['name']
+    desc = T['lead'] + ' Artists can join now.'
+    out = head(title, title, desc, '/Inscribed-Together', '/images/og/inscribed-together.jpg',
+               keywords=('Inscribed Together', 'collective Ordinal', 'Ordinals artists', 'Bitcoin Ordinals',
+                         'parent inscriptions', 'Taproot drains', 'onchain art collective'),
+               og_alt='%s: %s' % (T['name'], T['kicker']))
+    out = re.sub(r'<meta name="(author|twitter:site|twitter:creator)"[^>]*>\n', '', out)
+    out = out.replace('<meta property="og:site_name" content="Akira Ishi">', '<meta property="og:site_name" content="%s">' % esc(T['name']))
+    end = datetime.datetime.fromisoformat(T['deadline'].replace('Z', '+00:00'))
+    closes = '%d %s %d at %02d:%02d UTC' % (end.day, end.strftime('%B'), end.year, end.hour, end.minute)
+    steps = ''.join('<li><span class="n">%02d</span><h3>%s</h3><p>%s</p></li>' % (i + 1, esc(a), esc(b))
+                    for i, (a, b) in enumerate(T['steps']))
+    links = [(u, l) for u, l in ((T['x'], 'X'), (T['instagram'], 'Instagram')) if u]
+    follow = ''.join('<a href="%s" target="_blank" rel="noopener">%s &#8599;</a>' % (esc(u), l) for u, l in links)
+    out += '<body class="it-page">\n' + '''<main id="main" class="it">
+<section class="it-hero">
+  <div class="label">%(kicker)s</div>
+  <h1>%(name)s</h1>
+  <div class="it-timer" data-end="%(deadline)s" aria-live="off">
+    <div class="it-t"><b data-u="d">--</b><span>days</span></div><div class="it-t"><b data-u="h">--</b><span>hours</span></div><div class="it-t"><b data-u="m">--</b><span>minutes</span></div><div class="it-t"><b data-u="s">--</b><span>seconds</span></div>
+    <p class="it-tl"><span class="it-open">Left to take part. Sign-ups close on %(closes)s.</span><span class="it-closed">Sign-ups are closed.</span></p>
+  </div>
+  <div class="it-hero-b">
+    <p class="it-lead">%(lead)s <span>%(note)s</span></p>
+    <div class="it-cta"><a class="it-btn" href="#join">Join the collective</a><button type="button" class="it-btn ghost it-copy" data-copy="%(wallet)s">Copy the address</button>%(follow)s</div>
+  </div>
+</section>
+<figure class="it-figure">%(fig)s<figcaption class="label">Many parents, one child</figcaption></figure>
+<section class="it-sec" id="how"><div class="label">How it works</div><ol class="it-steps">%(steps)s</ol></section>
+<section class="it-band" id="wallet">
+  <div class="label">Collective address</div>
+  <div class="it-addr"><code>%(wallet)s</code><button type="button" class="it-copy" data-copy="%(wallet)s">Copy</button></div>
+  <p>%(wallet_note)s <a href="https://ordinals.com/address/%(wallet)s" target="_blank" rel="noopener">See what it has received &#8599;</a></p>
+</section>
+<section class="it-join" id="join">
+  <div class="label">Join</div>
+  <h2>Sign up as an artist</h2>
+  <p class="it-small">Takes a minute. Then send your inscription to the collective address above.</p>
+  <div class="it-form"><iframe src="%(form)s" height="%(fh)d" loading="lazy" title="Inscribed Together: sign-up form">Loading&hellip;</iframe></div>
+  <p class="it-small">Form not showing? <a class="plain-link" href="%(form_open)s" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+</section>
+</main>
+<footer class="it-foot"><span>%(name)s</span><a href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top &#8593;</a></footer>
+<script>(function(){var el=document.querySelector('.it-timer');if(!el)return;var end=Date.parse(el.dataset.end),u={};el.querySelectorAll('[data-u]').forEach(function(b){u[b.dataset.u]=b});
+function p(n){return n<10?'0'+n:''+n}function tick(){var t=Math.max(0,Math.floor((end-Date.now())/1000));u.d.textContent=p(Math.floor(t/86400));u.h.textContent=p(Math.floor(t%%86400/3600));u.m.textContent=p(Math.floor(t%%3600/60));u.s.textContent=p(t%%60);if(!t){document.body.classList.add('it-over');return}setTimeout(tick,1000-Date.now()%%1000)}tick()})();
+document.addEventListener('click',function(e){var b=e.target.closest('.it-copy');if(!b)return;var t=b.textContent;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1600)})});</script>
+''' % dict(name=esc(T['name']), kicker=esc(T['kicker']), lead=esc(T['lead']), note=esc(T['note']), steps=steps,
+           wallet=esc(T['wallet']), wallet_note=esc(T['wallet_note']), fig=together_diagram(), follow=follow,
+           deadline=T['deadline'], closes=closes,
+           form=esc(T['form']), fh=T['form_height'], form_open=esc(T['form'].replace('?embedded=true', '')))
+    out += '<script src="/site.js" defer></script>\n</body>\n</html>\n'
+    write('Inscribed-Together.html', fx(out, enter=('it-hero',), reveal=('it-figure', 'it-sec', 'it-band')))
+
 def build_sitemap():
     today = datetime.date.today().isoformat()
-    urls = ['/', '/work.html', '/about.html'] + [work_url(w) for w in C.WORKS + C.OTHER] + ['/shop.html', '/reliquary.html', '/Ossuary']
+    urls = ['/', '/work.html', '/about.html'] + [work_url(w) for w in C.WORKS + C.OTHER] + ['/shop.html', '/reliquary.html', '/Ossuary', '/Inscribed-Together']
     rows = ''.join('  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n' % (C.SITE, u, today) for u in urls)
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % rows)
     write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % C.SITE)
@@ -701,5 +779,6 @@ if __name__ == '__main__':
         for i, w in enumerate(group):
             build_piece(group, i, w)
     build_about()
+    build_together()
     build_sitemap()
     build_llms()
