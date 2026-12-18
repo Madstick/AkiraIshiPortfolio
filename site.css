@@ -268,6 +268,7 @@ img, video { display: block; max-width: 100%; }
 .it-form { width: 100%; max-width: 700px; margin: 36px auto 0; padding: 8px 0; border: 1px solid var(--rule); background: #f4f4f2; }
 .it-form iframe { display: block; width: 100%; max-width: 660px; margin: 0 auto; border: 0; }
 .it-small { margin-top: 14px; font-size: 14px; color: var(--mute); }
+@media (prefers-reduced-motion: no-preference) { html:has(.it-page) { scroll-behavior: smooth; } }
 .it-foot { display: flex; justify-content: space-between; gap: 20px; padding: 26px var(--pad) 32px; border-top: 1px solid var(--ink); font: 400 12px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 .it-foot a { text-decoration: none; }
 .it-foot a:hover { color: var(--ink); }

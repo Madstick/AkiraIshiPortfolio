@@ -732,7 +732,7 @@ def build_together():
   <p class="it-small">Opens in a new tab.</p>
 </section>
 </main>
-<footer class="it-foot"><span>%(name)s</span><a href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top &#8593;</a></footer>
+<footer class="it-foot"><span>%(name)s</span><a href="#top">Back to top &#8593;</a></footer>
 <script>(function(){var el=document.querySelector('.it-timer');if(!el)return;var end=Date.parse(el.dataset.end),u={};el.querySelectorAll('[data-u]').forEach(function(b){u[b.dataset.u]=b});
 function p(n){return n<10?'0'+n:''+n}function tick(){var t=Math.max(0,Math.floor((end-Date.now())/1000));u.d.textContent=p(Math.floor(t/86400));u.h.textContent=p(Math.floor(t%%86400/3600));u.m.textContent=p(Math.floor(t%%3600/60));u.s.textContent=p(t%%60);if(!t){document.body.classList.add('it-over');return}setTimeout(tick,1000-Date.now()%%1000)}tick()})();
 document.addEventListener('click',function(e){var b=e.target.closest('.it-copy');if(!b)return;var t=b.textContent;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1600)})});</script>
