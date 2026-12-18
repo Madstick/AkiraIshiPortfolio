@@ -672,8 +672,8 @@ def build_together():
     title = '%s: a collective of Ordinals artists' % T['name']
     end = datetime.datetime.fromisoformat(T['deadline'].replace('Z', '+00:00'))
     closes_short = '%d %s %d' % (end.day, end.strftime('%B'), end.year)
-    desc = ('Ordinals artists each give one inscription; together they parent one new piece on Bitcoin, for everyone '
-            'hit by the December 2026 Taproot drains. Sign-ups open until %s.' % closes_short)
+    desc = ('A commemorative artwork for the collectors hit by the December 2026 Taproot drains: Ordinals artists each '
+            'give one inscription to parent one new piece on Bitcoin. Sign-ups open until %s.' % closes_short)
     out = head(title, title, desc, '/Inscribed-Together', '/images/og/inscribed-together.jpg',
                keywords=('Inscribed Together', 'collective Ordinal', 'Ordinals artists', 'Bitcoin Ordinals',
                          'parent inscriptions', 'Taproot drains', 'onchain art collective'),
@@ -712,6 +712,7 @@ def build_together():
   </div>
 </section>
 <figure class="it-figure">%(fig)s<figcaption class="label">Many parents, one child</figcaption></figure>
+<section class="it-sec it-why" id="why"><div class="label">%(why_title)s</div><div class="it-why-b">%(why)s</div></section>
 <section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><ul class="it-list">%(artists)s</ul></section>
 <section class="it-sec" id="how"><div class="label">How it works</div><ol class="it-steps">%(steps)s</ol></section>
 <section class="it-band" id="wallet">
@@ -739,7 +740,8 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 document.addEventListener('click',function(e){var b=e.target.closest('.it-copy');if(!b)return;var t=b.textContent;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1600)})});</script>
 ''' % dict(name=esc(T['name']), kicker=esc(T['kicker']), lead=esc(T['lead']), note=esc(T['note']), steps=steps,
            wallet=esc(T['wallet']), wallet_note=esc(T['wallet_note']), fig=together_diagram(), follow=follow,
-           deadline=T['deadline'], closes=closes,
+           deadline=T['deadline'], closes=closes, why_title=esc(T['why_title']),
+           why=''.join('<p%s>%s</p>' % (' class="it-quote"' if i == len(T['why']) - 1 else '', esc(x)) for i, x in enumerate(T['why'])),
            n_artists='%d artist%s so far' % (len(T['artists']), '' if len(T['artists']) == 1 else 's'),
            artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
                            % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),

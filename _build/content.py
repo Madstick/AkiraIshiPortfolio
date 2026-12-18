@@ -739,7 +739,11 @@ TOGETHER = dict(
     name='Inscribed Together',
     kicker='A collective of Ordinals artists',
     lead=('Artists from across Ordinals each give one inscription. Together they become the parents of a single new '
-          'piece, inscribed on Bitcoin for everyone hit by the December 2026 Taproot drains.'),
+          'piece: a commemorative artwork for the collectors hit by the December 2026 Taproot drains.'),
+    why_title='For the collectors',
+    why=('In December 2026, collectors lost inscriptions they had gathered over the years to the Taproot drains. '
+         'This piece is made for them: one commemorative artwork, inscribed on Bitcoin, carrying many artists at once.',
+         'Collectors kept our art alive. This is our way of giving something back.'),
     note='Every style is welcome.',
     steps=(
         ('Sign up', 'Tell us who you are and which inscription you are giving, using the form below.'),
