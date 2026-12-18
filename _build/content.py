@@ -755,6 +755,7 @@ TOGETHER = dict(
     form_height=1309,
     # artists taking part, NEWEST FIRST: add new ones at the top. (name, X handle without @)
     artists=(
+        ('Harto', 'harto_fr'),
         ('Emil MTO', 'Emilmto'),
         ('OKAYAMAN', 'FKYNArt'),
         ('EP', 'E_Pieraccini_'),
