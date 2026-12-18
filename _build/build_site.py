@@ -670,14 +670,29 @@ def build_together():
     well next to it. Words in content.TOGETHER."""
     T = C.TOGETHER
     title = '%s: a collective of Ordinals artists' % T['name']
-    desc = T['lead'] + ' Artists can join now.'
+    end = datetime.datetime.fromisoformat(T['deadline'].replace('Z', '+00:00'))
+    closes_short = '%d %s %d' % (end.day, end.strftime('%B'), end.year)
+    desc = ('Ordinals artists each give one inscription; together they parent one new piece on Bitcoin, for everyone '
+            'hit by the December 2026 Taproot drains. Sign-ups open until %s.' % closes_short)
     out = head(title, title, desc, '/Inscribed-Together', '/images/og/inscribed-together.jpg',
                keywords=('Inscribed Together', 'collective Ordinal', 'Ordinals artists', 'Bitcoin Ordinals',
                          'parent inscriptions', 'Taproot drains', 'onchain art collective'),
-               og_alt='%s: %s' % (T['name'], T['kicker']))
+               og_alt=('Inscribed Together, a collective of Ordinals artists: a row of small squares joined by thin lines '
+                       'into one black square. Sign-ups open until %s.' % closes_short),
+               extra=jsonld({'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': desc,
+                             'url': C.SITE + '/Inscribed-Together', 'inLanguage': 'en',
+                             'primaryImageOfPage': C.SITE + '/images/og/inscribed-together.jpg',
+                             'about': {'@type': 'Organization', 'name': T['name'], 'description': T['kicker'],
+                                       'url': C.SITE + '/Inscribed-Together',
+                                       **({'sameAs': [u for u in (T['x'], T['instagram']) if u]} if (T['x'] or T['instagram']) else {})}}))
     out = re.sub(r'<meta name="(author|twitter:site|twitter:creator)"[^>]*>\n', '', out)
+    # its own icon and share details, not the artist's
+    out = out.replace('<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">\n<link rel="icon" type="image/x-icon" href="/images/favicon-ai.ico" sizes="any">\n<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">',
+                      '<link rel="icon" type="image/svg+xml" href="/images/inscribed-together-icon.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/images/inscribed-together-32.png">\n<link rel="apple-touch-icon" href="/images/inscribed-together-180.png">')
+    out = out.replace('/images/og/inscribed-together.jpg"', '/images/og/inscribed-together.jpg?v=2"')
+    out = out.replace('<meta property="og:image:width"', '<meta property="og:locale" content="en_US">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width"')
+    out = out.replace('<meta name="twitter:title"', '<meta name="twitter:url" content="%s/Inscribed-Together">\n<meta name="twitter:title"' % C.SITE)
     out = out.replace('<meta property="og:site_name" content="Akira Ishi">', '<meta property="og:site_name" content="%s">' % esc(T['name']))
-    end = datetime.datetime.fromisoformat(T['deadline'].replace('Z', '+00:00'))
     closes = '%d %s %d at %02d:%02d UTC' % (end.day, end.strftime('%B'), end.year, end.hour, end.minute)
     steps = ''.join('<li><span class="n">%02d</span><h3>%s</h3><p>%s</p></li>' % (i + 1, esc(a), esc(b))
                     for i, (a, b) in enumerate(T['steps']))
