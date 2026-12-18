@@ -712,6 +712,7 @@ def build_together():
   </div>
 </section>
 <figure class="it-figure">%(fig)s<figcaption class="label">Many parents, one child</figcaption></figure>
+<section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><ul class="it-list">%(artists)s</ul></section>
 <section class="it-sec" id="how"><div class="label">How it works</div><ol class="it-steps">%(steps)s</ol></section>
 <section class="it-band" id="wallet">
   <div class="label">Collective address</div>
@@ -722,17 +723,26 @@ def build_together():
   <div class="label">Join</div>
   <h2>Sign up as an artist</h2>
   <p class="it-small">Takes a minute. Then send your inscription to the collective address above.</p>
-  <div class="it-form"><iframe src="%(form)s" height="%(fh)d" loading="lazy" title="Inscribed Together: sign-up form">Loading&hellip;</iframe></div>
+  <div class="it-form"><iframe data-src="%(form)s" height="%(fh)d" title="Inscribed Together: sign-up form">Loading&hellip;</iframe></div>
   <p class="it-small">Form not showing? <a class="plain-link" href="%(form_open)s" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
 </section>
 </main>
 <footer class="it-foot"><span>%(name)s</span><a href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top &#8593;</a></footer>
 <script>(function(){var el=document.querySelector('.it-timer');if(!el)return;var end=Date.parse(el.dataset.end),u={};el.querySelectorAll('[data-u]').forEach(function(b){u[b.dataset.u]=b});
 function p(n){return n<10?'0'+n:''+n}function tick(){var t=Math.max(0,Math.floor((end-Date.now())/1000));u.d.textContent=p(Math.floor(t/86400));u.h.textContent=p(Math.floor(t%%86400/3600));u.m.textContent=p(Math.floor(t%%3600/60));u.s.textContent=p(t%%60);if(!t){document.body.classList.add('it-over');return}setTimeout(tick,1000-Date.now()%%1000)}tick()})();
+(function(){var f=document.querySelector('.it-form iframe');if(!f)return;var held=null,user=0;
+['wheel','touchstart','keydown','mousedown'].forEach(function(k){addEventListener(k,function(){user=Date.now()},{passive:true})});
+addEventListener('scroll',function(){if(held===null)return;if(Date.now()-user<800)held=scrollY;else if(Math.abs(scrollY-held)>2)scrollTo(0,held)},{passive:true});
+function load(){if(f.src)return;held=scrollY;f.addEventListener('load',function(){held=scrollY;setTimeout(function(){held=null},2500)});setTimeout(function(){held=null},6000);f.src=f.dataset.src}
+document.querySelectorAll('a[href="#join"]').forEach(function(a){a.addEventListener('click',function(){user=Date.now();load()})});
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load()}},{rootMargin:'300px 0px'});io.observe(f)}else load()})();
 document.addEventListener('click',function(e){var b=e.target.closest('.it-copy');if(!b)return;var t=b.textContent;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1600)})});</script>
 ''' % dict(name=esc(T['name']), kicker=esc(T['kicker']), lead=esc(T['lead']), note=esc(T['note']), steps=steps,
            wallet=esc(T['wallet']), wallet_note=esc(T['wallet_note']), fig=together_diagram(), follow=follow,
            deadline=T['deadline'], closes=closes,
+           n_artists='%d artist%s so far' % (len(T['artists']), '' if len(T['artists']) == 1 else 's'),
+           artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
+                           % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
            form=esc(T['form']), fh=T['form_height'], form_open=esc(T['form'].replace('?embedded=true', '')))
     out += '<script src="/site.js" defer></script>\n</body>\n</html>\n'
     write('Inscribed-Together.html', fx(out, enter=('it-hero',), reveal=('it-figure', 'it-sec', 'it-band')))

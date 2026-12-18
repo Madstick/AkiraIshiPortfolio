@@ -744,7 +744,7 @@ TOGETHER = dict(
     steps=(
         ('Sign up', 'Tell us who you are and which inscription you are giving, using the form below.'),
         ('Transfer', 'Send that inscription to the collective address.'),
-        ('Composition', 'Every inscription received is used as a parent of one shared HTML piece.'),
+        ('Composition', 'Every inscription received is used as a parent of one shared HTML piece, recreating Inscription 0 or Inscription 15 (chosen by vote).'),
         ('Inscription', 'The finished piece is inscribed as their child, so every contributor is part of its provenance.'),
     ),
     # sign-ups close here (one month from 2026-12-18 21:53 UTC); the page counts down to it
@@ -753,6 +753,15 @@ TOGETHER = dict(
     wallet_note='Fill in the form first, then send only the inscription you named in it.',
     form='https://docs.google.com/forms/d/e/1FAIpQLSemxPztM-5dzK16tP8Ni4-DAaQ8lXrktu5ImfuBr0M8KLYKdg/viewform?embedded=true',
     form_height=1309,
+    # artists taking part, NEWEST FIRST: add new ones at the top. (name, X handle without @)
+    artists=(
+        ('Emil MTO', 'Emilmto'),
+        ('OKAYAMAN', 'FKYNArt'),
+        ('EP', 'E_Pieraccini_'),
+        ('solemn', 'strangersolemn'),
+        ('Andrea Belloni', 'Waterflowing0'),
+        ('Akira Ishi', 'leAkira_Ishi'),
+    ),
     # TODO: the collective's own accounts, e.g. 'https://x.com/...' and 'https://instagram.com/...'
     x=None,
     instagram=None,

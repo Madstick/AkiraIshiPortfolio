@@ -218,6 +218,17 @@ img, video { display: block; max-width: 100%; }
 .it-steps .n { display: block; font: 300 52px/1 'IBM Plex Sans', sans-serif; letter-spacing: -.04em; color: var(--faint); }
 .it-steps h3 { margin-top: 26px; font: 500 19px/1.3 'IBM Plex Sans', sans-serif; }
 .it-steps p { margin-top: 8px; color: var(--mute); font-size: 15px; line-height: 1.55; }
+.it-ah { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 26px; }
+.it-count { font: 400 12px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.it-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; border-top: 1px solid var(--rule); }
+.it-list li { border-bottom: 1px solid var(--rule); }
+.it-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0; text-decoration: none; }
+.it-list .nm { font: 400 clamp(20px, 2vw, 26px)/1.2 'IBM Plex Sans', sans-serif; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.it-list .h { flex: none; font: 400 12.5px 'IBM Plex Mono', monospace; color: var(--mute); transition: color .2s; }
+.it-list a:hover .h { color: var(--ink); }
+.it-list a:hover .nm { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+@media (max-width: 900px) { .it-list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .it-list { grid-template-columns: 1fr; } }
 .it-band { padding: 44px var(--pad) 48px; background: var(--ink); color: #fff; }
 .it-band .label { color: #9a9a9a; }
 .it-band .it-addr { display: flex; align-items: stretch; margin-top: 20px; border: 1px solid #fff; max-width: 980px; }
