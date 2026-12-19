@@ -689,7 +689,7 @@ def build_together():
     out = re.sub(r'<meta name="(author|twitter:site|twitter:creator)"[^>]*>\n', '', out)
     # its own icon and share details, not the artist's
     out = out.replace('<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">\n<link rel="icon" type="image/x-icon" href="/images/favicon-ai.ico" sizes="any">\n<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">',
-                      '<link rel="icon" type="image/svg+xml" href="/images/inscribed-together-icon.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/images/inscribed-together-32.png">\n<link rel="apple-touch-icon" href="/images/inscribed-together-180.png">')
+                      '<link rel="icon" type="image/svg+xml" href="/images/inscribed-together-icon.svg?v=2">\n<link rel="icon" type="image/png" sizes="32x32" href="/images/inscribed-together-32.png?v=2">\n<link rel="apple-touch-icon" href="/images/inscribed-together-180.png?v=2">')
     out = out.replace('/images/og/inscribed-together.jpg"', '/images/og/inscribed-together.jpg?v=3"')
     out = out.replace('<meta property="og:image:width"', '<meta property="og:locale" content="en_US">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width"')
     out = out.replace('<meta name="twitter:title"', '<meta name="twitter:url" content="%s/Inscribed-Together">\n<meta name="twitter:title"' % C.SITE)
@@ -743,7 +743,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('.it-copy')
            deadline=T['deadline'], closes=closes, why_title=esc(T['why_title']),
            why=''.join('<p%s>%s</p>' % (' class="it-quote"' if i == len(T['why']) - 1 else '', esc(x)) for i, x in enumerate(T['why'])),
            vote_title=esc(T['vote_title']), vote=esc(T['vote']),
-           vote_how=esc(T['vote_how']).format(me='<a href="https://x.com/leAkira_Ishi" target="_blank" rel="noopener">@leAkira_Ishi</a>',
+           vote_how=esc(T['vote_how']).format(akira='<a href="https://x.com/leAkira_Ishi" target="_blank" rel="noopener">Akira</a>',
+                                              harto='<a href="https://x.com/harto_fr" target="_blank" rel="noopener">Harto</a>',
+                                              solemn='<a href="https://x.com/strangersolemn" target="_blank" rel="noopener">Solemn</a>',
                                               artists='<a href="#artists">the artists taking part</a>'),
            n_artists='%d artist%s so far' % (len(T['artists']), '' if len(T['artists']) == 1 else 's'),
            artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'

@@ -753,8 +753,8 @@ TOGETHER = dict(
     ),
     vote_title='Have a say',
     vote='Want to vote on parts of the project, like the final artwork or whether it is CC0?',
-    # {me} and {artists} become links
-    vote_how='DM {me} or any of {artists}, and ask to be invited to the Inscribed Together group chat.',
+    # the names in braces become links
+    vote_how='DM {akira}, {harto}, {solemn} or any of {artists}, and ask to be invited to the Inscribed Together group chat.',
     # sign-ups close here (one month from 2026-12-18 21:53 UTC); the page counts down to it
     deadline='2027-01-18T21:53:00Z',
     wallet='bc1puqshhd3gxsyw00fjpakmvr0pazu8mu8pa34hsjjpg54qsrr4jleq7lj46m',
@@ -769,7 +769,7 @@ TOGETHER = dict(
         ('Emil MTO', 'Emilmto'),
         ('OKAYAMAN', 'FKYNArt'),
         ('EP', 'E_Pieraccini_'),
-        ('solemn', 'strangersolemn'),
+        ('Solemn', 'strangersolemn'),
         ('Andrea Belloni', 'Waterflowing0'),
         ('Akira Ishi', 'leAkira_Ishi'),
     ),
