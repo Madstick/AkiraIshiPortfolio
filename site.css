@@ -207,7 +207,7 @@ img, video { display: block; max-width: 100%; }
 .it-btn.ghost { background: #fff; color: var(--ink); }
 .it-btn.ghost:hover { background: var(--ink); color: #fff; }
 .it-figure { margin: 0; padding: 28px var(--pad) 40px; border-top: 1px solid var(--rule); color: var(--ink); text-align: center; }
-.it-fig { display: block; width: 100%; max-width: 1100px; height: auto; margin: 0 auto; }
+.it-fig { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
 .it-fig path { fill: none; stroke: #c9c9c6; }
 .it-fig .child { fill: var(--ink); }
 .it-figure figcaption { margin-top: 18px; color: var(--mute); }

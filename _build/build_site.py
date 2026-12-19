@@ -8,6 +8,7 @@ Needs only the Python standard library.
 import datetime
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -644,25 +645,24 @@ def build_about():
     write('about.html', fx(out, enter=('about-head',), reveal=('about-sec',)))
 
 
-def together_diagram():
-    """Many parents, one child: outlined squares joined by thin lines to one larger square. Plain on purpose."""
-    cols, size, gap, top = 16, 34, 30, 10
-    width = cols * size + (cols - 1) * gap
-    x0 = (1200 - width) / 2
-    cx, cy, cs = 600, 330, 110
-    parts = []
-    for r in range(2):
-        for c in range(cols):
-            x = x0 + c * (size + gap) + (r * (size + gap) / 2 if r else 0)
-            if r and c == cols - 1:
-                continue
-            y = top + r * (size + 26)
-            bx, by = x + size / 2, y + size
-            parts.append('<path d="M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f"/>' % (bx, by, bx, by + 120, cx, cy - cs / 2 - 120, cx, cy - cs / 2))
-            parts.append('<rect x="%.1f" y="%.1f" width="%d" height="%d"/>' % (x, y, size, size))
-    parts.append('<rect class="child" x="%.1f" y="%.1f" width="%d" height="%d"/>' % (cx - cs / 2, cy - cs / 2, cs, cs))
-    return ('<svg class="it-fig" viewBox="0 0 1200 400" role="img" aria-label="Many inscriptions joined by lines into one">'
-            '<g fill="#fff" stroke="currentColor" stroke-width="1">%s</g></svg>' % ''.join(parts))
+def together_diagram(n=30, k=16.5, size=24, child=78, cy=8):
+    """Many parents, one child, in the shape of a heart: n outlined squares evenly spaced along a heart, joined by
+    thin lines to the black square at its centre."""
+    turn = [2 * math.pi * i / 4000 for i in range(4001)]
+    curve = [(k * 16 * math.sin(t) ** 3,
+              -k * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in turn]
+    length = [0]
+    for p, q in zip(curve, curve[1:]):
+        length.append(length[-1] + math.dist(p, q))
+    points = [curve[next(j for j, d in enumerate(length) if d >= length[-1] * i / n)] for i in range(n)]
+    lines = ''.join('<path d="M%.1f %.1fC%.1f %.1f %.1f %.1f 0 %d"/>' % (x, y, x * .55, y, x * .1, cy + (y - cy) * .6, cy)
+                    for x, y in points)
+    squares = ''.join('<rect x="%.1f" y="%.1f" width="%d" height="%d"/>' % (x - size / 2, y - size / 2, size, size)
+                      for x, y in points)
+    return ('<svg class="it-fig" viewBox="-290 -215 580 515" role="img" '
+            'aria-label="Many small squares forming a heart, each joined by a line to one black square at its centre">'
+            '<g fill="#fff" stroke="currentColor" stroke-width="1">%s%s<rect class="child" x="%g" y="%g" width="%d" height="%d"/></g></svg>'
+            % (lines, squares, -child / 2, cy - child / 2, child, child))
 
 
 def build_together():
