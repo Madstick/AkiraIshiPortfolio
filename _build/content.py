@@ -755,8 +755,8 @@ TOGETHER = dict(
     vote='Want to vote on parts of the project, like the final artwork or whether it is CC0?',
     # the names in braces become links
     vote_how='DM {akira}, {harto}, {solemn} or any of {artists}, and ask to be invited to the Inscribed Together group chat.',
-    # sign-ups close here (one month from 2026-12-18 21:53 UTC); the page counts down to it
-    deadline='2027-01-18T21:53:00Z',
+    # sign-ups close here; the page counts down to it
+    deadline='2027-01-20T21:53:00Z',
     wallet='bc1puqshhd3gxsyw00fjpakmvr0pazu8mu8pa34hsjjpg54qsrr4jleq7lj46m',
     wallet_note='Fill in the form first, then send only the inscription you named in it.',
     form='https://docs.google.com/forms/d/e/1FAIpQLSemxPztM-5dzK16tP8Ni4-DAaQ8lXrktu5ImfuBr0M8KLYKdg/viewform?embedded=true',

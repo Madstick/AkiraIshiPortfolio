@@ -690,7 +690,7 @@ def build_together():
     # its own icon and share details, not the artist's
     out = out.replace('<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">\n<link rel="icon" type="image/x-icon" href="/images/favicon-ai.ico" sizes="any">\n<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">',
                       '<link rel="icon" type="image/svg+xml" href="/images/inscribed-together-icon.svg?v=2">\n<link rel="icon" type="image/png" sizes="32x32" href="/images/inscribed-together-32.png?v=2">\n<link rel="apple-touch-icon" href="/images/inscribed-together-180.png?v=2">')
-    out = out.replace('/images/og/inscribed-together.jpg"', '/images/og/inscribed-together.jpg?v=3"')
+    out = out.replace('/images/og/inscribed-together.jpg"', '/images/og/inscribed-together.jpg?v=4"')
     out = out.replace('<meta property="og:image:width"', '<meta property="og:locale" content="en_US">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width"')
     out = out.replace('<meta name="twitter:title"', '<meta name="twitter:url" content="%s/Inscribed-Together">\n<meta name="twitter:title"' % C.SITE)
     out = out.replace('<meta property="og:site_name" content="Akira Ishi">', '<meta property="og:site_name" content="%s">' % esc(T['name']))
