@@ -751,6 +751,10 @@ TOGETHER = dict(
         ('Composition', 'Every inscription received is used as a parent of one shared HTML piece, recreating Inscription 0 or Inscription 15 (chosen by vote).'),
         ('Inscription', 'The finished piece is inscribed as their child, so every contributor is part of its provenance.'),
     ),
+    vote_title='Have a say',
+    vote='Want to vote on parts of the project, like the final artwork or whether it is CC0?',
+    # {me} and {artists} become links
+    vote_how='DM {me} or any of {artists}, and ask to be invited to the Inscribed Together group chat.',
     # sign-ups close here (one month from 2026-12-18 21:53 UTC); the page counts down to it
     deadline='2027-01-18T21:53:00Z',
     wallet='bc1puqshhd3gxsyw00fjpakmvr0pazu8mu8pa34hsjjpg54qsrr4jleq7lj46m',
@@ -760,6 +764,7 @@ TOGETHER = dict(
     form_fields=('Artist name', 'X handle', 'Ordinals wallet', 'Inscription ID', 'E-mail', 'Instagram / website / portfolio'),
     # artists taking part, NEWEST FIRST: add new ones at the top. (name, X handle without @)
     artists=(
+        ('Zoe Louise', 'MelzieQ'),
         ('Harto', 'harto_fr'),
         ('Emil MTO', 'Emilmto'),
         ('OKAYAMAN', 'FKYNArt'),

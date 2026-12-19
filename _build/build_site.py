@@ -677,8 +677,9 @@ def build_together():
     out = head(title, title, desc, '/Inscribed-Together', '/images/og/inscribed-together.jpg',
                keywords=('Inscribed Together', 'collective Ordinal', 'Ordinals artists', 'Bitcoin Ordinals',
                          'parent inscriptions', 'Taproot drains', 'onchain art collective'),
-               og_alt=('Inscribed Together, a collective of Ordinals artists: a row of small squares joined by thin lines '
-                       'into one black square. Sign-ups open until %s.' % closes_short),
+               og_alt=('Inscribed Together, a collective of Ordinals artists: small squares forming a heart, each joined by '
+                       'a thin line to one black square.'
+                       ' Sign-ups open until %s.' % closes_short),
                extra=jsonld({'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': desc,
                              'url': C.SITE + '/Inscribed-Together', 'inLanguage': 'en',
                              'primaryImageOfPage': C.SITE + '/images/og/inscribed-together.jpg',
@@ -689,7 +690,7 @@ def build_together():
     # its own icon and share details, not the artist's
     out = out.replace('<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">\n<link rel="icon" type="image/x-icon" href="/images/favicon-ai.ico" sizes="any">\n<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">',
                       '<link rel="icon" type="image/svg+xml" href="/images/inscribed-together-icon.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/images/inscribed-together-32.png">\n<link rel="apple-touch-icon" href="/images/inscribed-together-180.png">')
-    out = out.replace('/images/og/inscribed-together.jpg"', '/images/og/inscribed-together.jpg?v=2"')
+    out = out.replace('/images/og/inscribed-together.jpg"', '/images/og/inscribed-together.jpg?v=3"')
     out = out.replace('<meta property="og:image:width"', '<meta property="og:locale" content="en_US">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width"')
     out = out.replace('<meta name="twitter:title"', '<meta name="twitter:url" content="%s/Inscribed-Together">\n<meta name="twitter:title"' % C.SITE)
     out = out.replace('<meta property="og:site_name" content="Akira Ishi">', '<meta property="og:site_name" content="%s">' % esc(T['name']))
@@ -715,6 +716,7 @@ def build_together():
 <section class="it-sec it-why" id="why"><div class="label">%(why_title)s</div><div class="it-why-b">%(why)s</div></section>
 <section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><ul class="it-list">%(artists)s</ul></section>
 <section class="it-sec" id="how"><div class="label">How it works</div><ol class="it-steps">%(steps)s</ol></section>
+<section class="it-sec it-why" id="vote"><div class="label">%(vote_title)s</div><div class="it-why-b"><p class="it-ask">%(vote)s</p><p>%(vote_how)s</p></div></section>
 <section class="it-band" id="wallet">
   <div class="label">Collective address</div>
   <div class="it-addr"><code>%(wallet)s</code><button type="button" class="it-copy" data-copy="%(wallet)s">Copy</button></div>
@@ -740,6 +742,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('.it-copy')
            wallet=esc(T['wallet']), wallet_note=esc(T['wallet_note']), fig=together_diagram(), follow=follow,
            deadline=T['deadline'], closes=closes, why_title=esc(T['why_title']),
            why=''.join('<p%s>%s</p>' % (' class="it-quote"' if i == len(T['why']) - 1 else '', esc(x)) for i, x in enumerate(T['why'])),
+           vote_title=esc(T['vote_title']), vote=esc(T['vote']),
+           vote_how=esc(T['vote_how']).format(me='<a href="https://x.com/leAkira_Ishi" target="_blank" rel="noopener">@leAkira_Ishi</a>',
+                                              artists='<a href="#artists">the artists taking part</a>'),
            n_artists='%d artist%s so far' % (len(T['artists']), '' if len(T['artists']) == 1 else 's'),
            artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
                            % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
