@@ -761,7 +761,8 @@ TOGETHER = dict(
     wallet_note='Fill in the form first, then send only the inscription you named in it.',
     form='https://docs.google.com/forms/d/e/1FAIpQLSemxPztM-5dzK16tP8Ni4-DAaQ8lXrktu5ImfuBr0M8KLYKdg/viewform?embedded=true',
     # the questions shown on the form picture (the real form lives on Google Forms)
-    form_fields=('Artist name', 'X handle', 'Ordinals wallet', 'Inscription ID', 'E-mail', 'Instagram / website / portfolio'),
+    # a trailing * marks a required question
+    form_fields=('Artist name*', 'X handle*', 'Ordinals wallet*', 'Inscription ID*', 'E-mail', 'Instagram / website / portfolio'),
     # artists taking part, NEWEST FIRST: add new ones at the top. (name, X handle without @)
     artists=(
         ('Zoe Louise', 'MelzieQ'),

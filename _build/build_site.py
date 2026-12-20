@@ -751,7 +751,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.it-copy')
            artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
                            % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
            form_open=esc(T['form'].replace('?embedded=true', '')),
-           fields=''.join('<span class="it-fc-f"><span>%s</span><i></i></span>' % esc(f) for f in T['form_fields']))
+           fields=''.join('<span class="it-fc-f"><span>%s%s</span><i></i></span>' % (esc(f.rstrip('*')), ' <em>*</em>' if f.endswith('*') else '') for f in T['form_fields']))
     out += '<script src="/site.js" defer></script>\n</body>\n</html>\n'
     write('Inscribed-Together.html', fx(out, enter=('it-hero',), reveal=('it-figure', 'it-sec', 'it-band')))
 

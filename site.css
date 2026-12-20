@@ -262,6 +262,7 @@ img, video { display: block; max-width: 100%; }
 .it-fc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; padding: 24px 0 28px; }
 .it-fc-f { display: block; }
 .it-fc-f span { display: block; font-size: 13.5px; color: var(--mute); }
+.it-fc-f em { font-style: normal; color: #d93025; }
 .it-fc-f i { display: block; height: 1px; margin-top: 18px; background: var(--rule); }
 .it-fc-go { display: flex; align-items: center; justify-content: center; height: 52px; background: var(--ink); color: #fff; font: 400 13px 'IBM Plex Mono', monospace; letter-spacing: .1em; text-transform: uppercase; transition: background .2s; }
 .it-formcard:hover .it-fc-go { background: #333; }
