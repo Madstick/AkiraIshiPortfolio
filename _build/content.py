@@ -747,7 +747,7 @@ TOGETHER = dict(
     note='Every style is welcome.',
     steps=(
         ('Sign up', 'Tell us who you are and which inscription you are giving, using the form below.'),
-        ('Transfer', 'Send that inscription to the collective address.'),
+        ('Transfer', 'Send that inscription to the collective address. Square format preferred.'),
         ('Composition', 'Every inscription received is used as a parent of one shared HTML piece, recreating Inscription 0 or Inscription 15 (chosen by vote).'),
         ('Inscription', 'The finished piece is inscribed as their child, so every contributor is part of its provenance.'),
     ),
