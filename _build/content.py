@@ -769,6 +769,7 @@ TOGETHER = dict(
     form_fields=('Artist name*', 'X handle*', 'Ordinals wallet*', 'Inscription ID*', 'E-mail', 'Instagram / website / portfolio'),
     # artists taking part, NEWEST FIRST: add new ones at the top. (name, X handle without @)
     artists=(
+        ('Buitrago', 'buitrago91'),
         ('Madness', 'karmicmadness'),
         ('Bhangbuddy', 'bhangbuddy'),
         ('Ichi', 'itchatoshi'),
