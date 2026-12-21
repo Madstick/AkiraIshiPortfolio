@@ -714,7 +714,7 @@ def build_together():
 </section>
 <figure class="it-figure">%(fig)s<figcaption class="label">Many parents, one child</figcaption></figure>
 <section class="it-sec it-why" id="why"><div class="label">%(why_title)s</div><div class="it-why-b">%(why)s</div></section>
-<section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><div class="it-marquee" style="--n:%(n)d"><div class="it-track"><ul class="it-list">%(artists)s</ul><ul class="it-list" aria-hidden="true">%(artists_dup)s</ul></div></div></section>
+<section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><div class="it-marquee" style="--n:%(n)d"><div class="it-track"><ul class="it-list">%(artists)s</ul><ul class="it-list" aria-hidden="true">%(artists_dup)s</ul></div></div><button type="button" class="it-speed" aria-label="Hold to scroll the artists faster">&#8594;</button></section>
 <section class="it-sec" id="how"><div class="label">How it works</div><ol class="it-steps">%(steps)s</ol></section>
 <section class="it-sec it-why" id="vote"><div class="label">%(vote_title)s</div><div class="it-why-b"><p class="it-ask">%(vote)s</p><p>%(vote_how)s</p></div></section>
 <section class="it-band" id="wallet">
@@ -738,6 +738,10 @@ def build_together():
 <footer class="it-foot"><span>%(name)s</span><a href="#top">Back to top &#8593;</a></footer>
 <script>(function(){var el=document.querySelector('.it-timer');if(!el)return;var end=Date.parse(el.dataset.end),u={};el.querySelectorAll('[data-u]').forEach(function(b){u[b.dataset.u]=b});
 function p(n){return n<10?'0'+n:''+n}function tick(){var t=Math.max(0,Math.ceil((end-Date.now())/1000));u.d.textContent=p(Math.floor(t/86400));u.h.textContent=p(Math.floor(t%%86400/3600));u.m.textContent=p(Math.floor(t%%3600/60));u.s.textContent=p(t%%60);if(!t){document.body.classList.add('it-over');return}setTimeout(tick,1040-Date.now()%%1000)}tick()})();
+(function(){var b=document.querySelector('.it-speed'),t=document.querySelector('.it-track');if(!b||!t||!t.getAnimations)return;
+function go(f){var a=t.getAnimations()[0];if(a)a.playbackRate=f?6:1;b.classList.toggle('on',f)}
+b.addEventListener('pointerdown',function(e){e.preventDefault();go(true)});['pointerup','pointerleave','pointercancel','blur'].forEach(function(k){b.addEventListener(k,function(){go(false)})});
+b.addEventListener('keydown',function(e){if(e.key==' '||e.key=='Enter'){e.preventDefault();go(true)}});b.addEventListener('keyup',function(){go(false)})})();
 document.addEventListener('click',function(e){var b=e.target.closest('.it-copy');if(!b)return;var t=b.textContent;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1600)})});</script>
 ''' % dict(name=esc(T['name']), kicker=esc(T['kicker']), lead=esc(T['lead']), note=esc(T['note']), steps=steps,
            wallet=esc(T['wallet']), wallet_note=esc(T['wallet_note']), fig=together_diagram(), follow=follow,
