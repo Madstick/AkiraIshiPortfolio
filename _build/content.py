@@ -755,6 +755,10 @@ TOGETHER = dict(
     vote='Want to vote on parts of the project, like the final artwork or whether it is CC0?',
     # the names in braces become links
     vote_how='DM {akira}, {harto}, {solemn} or any of {artists}, and ask to be invited to the Inscribed Together group chat.',
+    # for collectors: where the drained register
+    drained_title='Were you drained?',
+    drained='If your inscriptions were drained, register at',
+    drained_url='https://harto.es/fallen',
     # sign-ups close here; the page counts down to it
     deadline='2027-01-20T21:53:00Z',
     wallet='bc1puqshhd3gxsyw00fjpakmvr0pazu8mu8pa34hsjjpg54qsrr4jleq7lj46m',

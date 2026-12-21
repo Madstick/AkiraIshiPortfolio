@@ -733,6 +733,7 @@ def build_together():
   </a>
   <p class="it-small">Opens in a new tab.</p>
 </section>
+<section class="it-sec it-why" id="drained"><div class="label">%(drained_title)s</div><div class="it-why-b"><p class="it-ask">%(drained)s <a href="%(drained_url)s" target="_blank" rel="noopener">%(drained_show)s&nbsp;&#8599;</a></p></div></section>
 </main>
 <footer class="it-foot"><span>%(name)s</span><a href="#top">Back to top &#8593;</a></footer>
 <script>(function(){var el=document.querySelector('.it-timer');if(!el)return;var end=Date.parse(el.dataset.end),u={};el.querySelectorAll('[data-u]').forEach(function(b){u[b.dataset.u]=b});
@@ -742,6 +743,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('.it-copy')
            wallet=esc(T['wallet']), wallet_note=esc(T['wallet_note']), fig=together_diagram(), follow=follow,
            deadline=T['deadline'], closes=closes, why_title=esc(T['why_title']),
            why=''.join('<p%s>%s</p>' % (' class="it-quote"' if i == len(T['why']) - 1 else '', esc(x)) for i, x in enumerate(T['why'])),
+           drained_title=esc(T['drained_title']), drained=esc(T['drained']), drained_url=esc(T['drained_url']),
+           drained_show=esc(T['drained_url'].split('://')[-1]),
            vote_title=esc(T['vote_title']), vote=esc(T['vote']),
            vote_how=esc(T['vote_how']).format(akira='<a href="https://x.com/leAkira_Ishi" target="_blank" rel="noopener">Akira</a>',
                                               harto='<a href="https://x.com/harto_fr" target="_blank" rel="noopener">Harto</a>',
