@@ -241,7 +241,8 @@ img, video { display: block; max-width: 100%; }
 .it-list a:hover .h { color: var(--ink); }
 .it-list a:hover .nm { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-width: 560px) { .it-list a { padding: 18px 24px; } }
-.it-speed { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-top: 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 400 20px/1 'IBM Plex Sans', sans-serif; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background .2s, color .2s; }
+.it-speed { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 14px 0 0 auto; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 400 20px/1 'IBM Plex Sans', sans-serif; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background .2s, color .2s; }
+.it-artists { padding-bottom: 20px; }
 .it-speed:hover, .it-speed.on { background: var(--ink); color: #fff; }
 /* no motion wanted: a plain list that wraps, without the copy */
 @media (prefers-reduced-motion: reduce) { .it-marquee { -webkit-mask-image: none; mask-image: none; border-bottom: 0; } .it-track { animation: none; width: auto; } .it-list { flex-wrap: wrap; } .it-list[aria-hidden], .it-speed { display: none; } .it-list li { border-bottom: 1px solid var(--rule); } }
