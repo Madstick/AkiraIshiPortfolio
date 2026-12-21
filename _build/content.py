@@ -762,13 +762,15 @@ TOGETHER = dict(
     # sign-ups close here; the page counts down to it
     deadline='2027-01-20T21:53:00Z',
     wallet='bc1puqshhd3gxsyw00fjpakmvr0pazu8mu8pa34hsjjpg54qsrr4jleq7lj46m',
-    wallet_note='Fill in the form first, then send only the inscription you named in it.',
+    wallet_note='Fill in the form first, then send only the inscription you named in it. Once the piece is inscribed, your inscription can be sent back to you if you wish.',
     form='https://docs.google.com/forms/d/e/1FAIpQLSemxPztM-5dzK16tP8Ni4-DAaQ8lXrktu5ImfuBr0M8KLYKdg/viewform?embedded=true',
     # the questions shown on the form picture (the real form lives on Google Forms)
     # a trailing * marks a required question
     form_fields=('Artist name*', 'X handle*', 'Ordinals wallet*', 'Inscription ID*', 'E-mail', 'Instagram / website / portfolio'),
     # artists taking part, NEWEST FIRST: add new ones at the top. (name, X handle without @)
     artists=(
+        ('Buitrago', 'buitrago91'),
+        ('Bhangbuddy', 'bhangbuddy'),
         ('Ichi', 'itchatoshi'),
         ('Karmelo', 'karmelo'),
         ('Zoe Louise', 'MelzieQ'),
