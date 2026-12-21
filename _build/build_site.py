@@ -714,7 +714,7 @@ def build_together():
 </section>
 <figure class="it-figure">%(fig)s<figcaption class="label">Many parents, one child</figcaption></figure>
 <section class="it-sec it-why" id="why"><div class="label">%(why_title)s</div><div class="it-why-b">%(why)s</div></section>
-<section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><ul class="it-list">%(artists)s</ul></section>
+<section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><div class="it-marquee" style="--n:%(n)d"><div class="it-track"><ul class="it-list">%(artists)s</ul><ul class="it-list" aria-hidden="true">%(artists_dup)s</ul></div></div></section>
 <section class="it-sec" id="how"><div class="label">How it works</div><ol class="it-steps">%(steps)s</ol></section>
 <section class="it-sec it-why" id="vote"><div class="label">%(vote_title)s</div><div class="it-why-b"><p class="it-ask">%(vote)s</p><p>%(vote_how)s</p></div></section>
 <section class="it-band" id="wallet">
@@ -750,6 +750,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('.it-copy')
                                               harto='<a href="https://x.com/harto_fr" target="_blank" rel="noopener">Harto</a>',
                                               solemn='<a href="https://x.com/strangersolemn" target="_blank" rel="noopener">Solemn</a>',
                                               artists='<a href="#artists">the artists taking part</a>'),
+           n=len(T['artists']),
+           artists_dup=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener" tabindex="-1"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
+                               % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
            n_artists='%d artist%s so far' % (len(T['artists']), '' if len(T['artists']) == 1 else 's'),
            artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
                            % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
