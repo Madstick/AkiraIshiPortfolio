@@ -665,6 +665,19 @@ def together_diagram(n=30, k=16.5, size=24, child=78, cy=8):
             % (lines, squares, -child / 2, cy - child / 2, child, child))
 
 
+def artist_rows(artists):
+    """Inscribed Together artists: one list that loops through two rows. It leaves the top row on the left, comes back
+    along the bottom row to the right, then enters the top row again. The bottom row is the same list in reverse order,
+    moving the other way in step with the top. Only the first list is for screen readers and the keyboard."""
+    def ul(items, dup):
+        return '<ul class="it-list"%s>%s</ul>' % (' aria-hidden="true"' if dup else '', ''.join(
+            '<li><a href="https://x.com/%s" target="_blank" rel="noopener"%s><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
+            % (esc(h.lstrip('@')), ' tabindex="-1"' if dup else '', esc(n), esc(h.lstrip('@'))) for n, h in items))
+    back = artists[::-1]
+    return ('<div class="it-row"><div class="it-track">%s%s</div></div><div class="it-row it-rev"><div class="it-track">%s%s</div></div>'
+            % (ul(artists, False), ul(artists, True), ul(back, True), ul(back, True)))
+
+
 def build_together():
     """/Inscribed-Together: the collective's page. Black and white, the site's own type, so any artist's style sits
     well next to it. Words in content.TOGETHER."""
@@ -714,7 +727,7 @@ def build_together():
 </section>
 <figure class="it-figure">%(fig)s<figcaption class="label">Many parents, one child</figcaption></figure>
 <section class="it-sec it-why" id="why"><div class="label">%(why_title)s</div><div class="it-why-b">%(why)s</div></section>
-<section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><div class="it-marquee" style="--n:%(n)d"><div class="it-track"><ul class="it-list">%(artists)s</ul><ul class="it-list" aria-hidden="true">%(artists_dup)s</ul></div></div><button type="button" class="it-speed" aria-label="Hold to scroll the artists faster">&#8594;</button></section>
+<section class="it-sec it-artists" id="artists"><div class="it-ah"><div class="label">Artists taking part</div><span class="it-count">%(n_artists)s</span></div><div class="it-marquee" style="--n:%(n)d">%(rows)s</div><button type="button" class="it-speed" aria-label="Hold to scroll the artists faster">&#8594;</button></section>
 <section class="it-sec" id="how"><div class="label">How it works</div><ol class="it-steps">%(steps)s</ol></section>
 <section class="it-sec it-why" id="vote"><div class="label">%(vote_title)s</div><div class="it-why-b"><p class="it-ask">%(vote)s</p><p>%(vote_how)s</p></div></section>
 <section class="it-band" id="wallet">
@@ -738,8 +751,8 @@ def build_together():
 <footer class="it-foot"><span>%(name)s</span><a href="#top">Back to top &#8593;</a></footer>
 <script>(function(){var el=document.querySelector('.it-timer');if(!el)return;var end=Date.parse(el.dataset.end),u={};el.querySelectorAll('[data-u]').forEach(function(b){u[b.dataset.u]=b});
 function p(n){return n<10?'0'+n:''+n}function tick(){var t=Math.max(0,Math.ceil((end-Date.now())/1000));u.d.textContent=p(Math.floor(t/86400));u.h.textContent=p(Math.floor(t%%86400/3600));u.m.textContent=p(Math.floor(t%%3600/60));u.s.textContent=p(t%%60);if(!t){document.body.classList.add('it-over');return}setTimeout(tick,1040-Date.now()%%1000)}tick()})();
-(function(){var b=document.querySelector('.it-speed'),t=document.querySelector('.it-track');if(!b||!t||!t.getAnimations)return;
-function go(f){var a=t.getAnimations()[0];if(a)a.playbackRate=f?6:1;b.classList.toggle('on',f)}
+(function(){var b=document.querySelector('.it-speed'),t=document.querySelectorAll('.it-track');if(!b||!t.length||!t[0].getAnimations)return;
+function go(f){t.forEach(function(x){var a=x.getAnimations()[0];if(a)a.playbackRate=f?6:1});b.classList.toggle('on',f)}
 b.addEventListener('pointerdown',function(e){e.preventDefault();go(true)});['pointerup','pointerleave','pointercancel','blur'].forEach(function(k){b.addEventListener(k,function(){go(false)})});
 b.addEventListener('keydown',function(e){if(e.key==' '||e.key=='Enter'){e.preventDefault();go(true)}});b.addEventListener('keyup',function(){go(false)})})();
 document.addEventListener('click',function(e){var b=e.target.closest('.it-copy');if(!b)return;var t=b.textContent;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1600)})});</script>
@@ -754,12 +767,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('.it-copy')
                                               harto='<a href="https://x.com/harto_fr" target="_blank" rel="noopener">Harto</a>',
                                               solemn='<a href="https://x.com/strangersolemn" target="_blank" rel="noopener">Solemn</a>',
                                               artists='<a href="#artists">the artists taking part</a>'),
-           n=len(T['artists']),
-           artists_dup=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener" tabindex="-1"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
-                               % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
            n_artists='%d artist%s so far' % (len(T['artists']), '' if len(T['artists']) == 1 else 's'),
-           artists=''.join('<li><a href="https://x.com/%s" target="_blank" rel="noopener"><span class="nm">%s</span><span class="h">@%s &#8599;</span></a></li>'
-                           % (esc(h.lstrip('@')), esc(n), esc(h.lstrip('@'))) for n, h in T['artists']),
+           rows=artist_rows(T['artists']),
+           n=len(T['artists']),
            form_open=esc(T['form'].replace('?embedded=true', '')),
            fields=''.join('<span class="it-fc-f"><span>%s%s</span><i></i></span>' % (esc(f.rstrip('*')), ' <em>*</em>' if f.endswith('*') else '') for f in T['form_fields']))
     out += '<script src="/site.js" defer></script>\n</body>\n</html>\n'
